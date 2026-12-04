@@ -35,14 +35,14 @@ JSON Schema: https://flashcards.joelbreit.com/flashcards-pack.schema.json
 					"cards": [
 						{
 							"key": "mito",
-							"front": "What does the **mitochondrion** make?",
-							"back": "ATP",
+							"front": "**mitochondrion**",
+							"back": "organelle that makes most of a cell's ATP by aerobic respiration",
 							"reverse": true
 						},
 						{
-							"key": "nucleus",
-							"cloze": "The {{c1::nucleus}} stores {{c2::DNA::genetic material}}.",
-							"extra": "Only in eukaryotes."
+							"key": "secretory-path",
+							"cloze": "Secreted proteins: {{c1::rough ER}} → {{c2::Golgi apparatus}} → {{c3::vesicles}} → cell membrane",
+							"extra": "Ribosomes on the rough ER make them; the Golgi modifies and sorts them."
 						},
 						{
 							"key": "cell-diagram",
@@ -142,11 +142,63 @@ Unknown colors or symbols fall back to the default, with a warning.
 
 ## Good cards
 
-- One fact per card; keep fronts short and specific, answers brief.
-- Use cloze for facts in context (definitions, sequences, code), basic for
-  questions, and `reverse` only when both directions are worth learning
-  (e.g. vocabulary).
+Each card is reviewed many times, so aim for cards that take real effort to
+recall and carry no wasted words.
+
+- **Term → definition by default**: the term on the front, its definition on
+  the back, and `reverse: true`. Each side should be specific enough to point
+  to the other without giving it away. Questions, lists and statistics stay
+  one-way.
+- **Define, don't describe**: say what the thing is (a broader category plus
+  what sets it apart), not one of its traits. For something with several key
+  parts, use a list card: "What are the 3 parts of X?"
+- **Don't repeat the term on the other side**, even if the rewording is
+  awkward. Context words ("AWS", "HTTP") are fine, and so are parts of the
+  term another card defines ("recurrent neural network: a neural network
+  that…").
+- **Explain names that beg the question**: when a name says little or nothing
+  about what it names (Electron, Kusto Query Language, Dart), say why it's
+  called that, even if the reason is historical or little known; that is what
+  makes the name stick. Descriptive names (CloudWatch, Simple Queue Service)
+  need no explanation, and this is not a call for etymology.
+- **Spell out acronyms**, preferably on the term side.
+- **Make it hard enough**: a card that can be guessed without studying
+  teaches nothing.
+- **Pack in information**: cut what the context already makes clear, and use
+  terms defined elsewhere in the deck instead of explaining them again.
+- **Cloze is the fallback**, for facts that don't fit term → definition or
+  question → answer: sequences, facts with several linked parts, code.
+- **Style defaults** (unless the user asks otherwise): capitalize a term only
+  if it is always capitalized, and leave off trailing periods.
 - Group related cards into decks of roughly 10–100 cards.
+
+### Before → after
+
+- Repeats the term:
+  ✗ **shared responsibility model**: which responsibilities belong to the
+  cloud provider and which belong to the customer
+  ✓ **shared responsibility model**: security framework defining what needs
+  to be done by the cloud provider and by the customer
+- Describes instead of defining:
+  ✗ **static member**: belongs to the type, not any instance; accessed as
+  TypeName.Member
+  ✓ **static member**: class member held once by the type itself rather than
+  once per instance
+- Too vague (fits many services):
+  ✗ **Azure Batch**: managed service for running large-scale parallel and HPC
+  workloads
+  ✓ **Azure Batch**: Azure service that queues many independent jobs and runs
+  them unattended on an auto-scaled VM pool it manages; named for that
+  queue-and-run-in-bulk style of processing
+- Name begs the question, but no reason given:
+  ✗ **Achilles tendon**: tendon joining the calf muscles to the heel bone
+  ✓ **Achilles tendon**: tendon joining the calf muscles to the heel bone;
+  named for the Greek hero whose heel was his one vulnerable spot
+- Acronym not spelled out:
+  ✗ **CIDR**: notation like 10.0.0.0/16
+  ✓ **CIDR (Classless Inter-Domain Routing)**: IP addressing that replaced
+  fixed A/B/C network classes with prefixes of any length, written
+  `address/prefix-bits`
 
 ## If the import reports problems
 
