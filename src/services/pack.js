@@ -9,8 +9,11 @@
 //
 // With a pack `id`, items carrying a `key` remember it (`importKey` on the
 // folder, deck or note), so importing the pack again updates them in place,
-// review history and all, instead of adding copies. Nothing is ever deleted
-// by an import, except cloze cards whose number left the text.
+// review history and all, instead of adding copies. An import deletes only
+// what the pack asks for: cards whose keys are in `delete.cards`, a reversed
+// card whose card says `"reverse": false`, and cloze cards whose number left
+// the text. It can only reach cards that this pack id made (or, for a
+// "local" pack, the app's own cards by id).
 //
 // Export (buildPack) writes a folder or deck back out as a pack with the
 // reserved id "local" and the app's own ids as keys. Importing a "local" pack
@@ -21,6 +24,7 @@ import { CONTAINER_COLORS } from '../config/containerColors';
 import { CONTAINER_ICONS } from '../config/containerIcons';
 import { clozeOrds } from './cloze';
 import {
+	deleteCards,
 	newCardId,
 	newClozeNoteAndCards,
 	newNoteAndCard,
@@ -114,7 +118,17 @@ function parseJson(text) {
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 
 const FIELDS = {
-	pack: ['format', 'version', 'id', 'name', 'folders', 'decks', 'assets'],
+	pack: [
+		'format',
+		'version',
+		'id',
+		'name',
+		'folders',
+		'decks',
+		'assets',
+		'delete',
+	],
+	delete: ['cards'],
 	folder: [
 		'key',
 		'name',
@@ -274,7 +288,8 @@ export function checkPack(pack, files = new Map()) {
 			kind: 'basic',
 			front: card.front.trim(),
 			back: card.back.trim(),
-			reverse: card.reverse === true,
+			// undefined leaves an existing reversed card as it is
+			reverse: card.reverse,
 		};
 	};
 
@@ -336,8 +351,51 @@ export function checkPack(pack, files = new Map()) {
 
 	const folders = checkList(pack.folders, 'folders', checkFolder);
 	const decks = checkList(pack.decks, 'decks', checkDeck);
-	if (pack.folders === undefined && pack.decks === undefined) {
-		error('', 'needs folders or decks');
+
+	// Cards to delete, by key
+	const deleteKeys = [];
+	if (pack.delete !== undefined) {
+		const del = pack.delete;
+		if (!del || typeof del !== 'object' || Array.isArray(del)) {
+			error('delete', 'must be an object like { "cards": [keys] }');
+		} else {
+			unknownFields(del, 'delete', 'delete');
+			if (!Array.isArray(del.cards ?? [])) {
+				error('delete.cards', 'must be a list of card keys');
+			} else {
+				const seen = new Set();
+				(del.cards ?? []).forEach((key, i) => {
+					const path = `delete.cards[${i}]`;
+					if (!isText(key)) {
+						error(path, 'must be a non-empty string');
+					} else if (keysSeen.card.has(key)) {
+						error(
+							path,
+							`"${key}" is also a card in this pack (${keysSeen.card.get(key)}); a card can't be kept and deleted`
+						);
+					} else if (seen.has(key)) {
+						warn(path, `"${key}" is listed twice`);
+					} else {
+						seen.add(key);
+						deleteKeys.push(key);
+					}
+				});
+			}
+			if (!packId && (del.cards ?? []).length) {
+				error(
+					'delete',
+					'needs a pack id: deletes find cards by the keys of earlier imports of this pack'
+				);
+			}
+		}
+	}
+
+	if (
+		pack.folders === undefined &&
+		pack.decks === undefined &&
+		pack.delete === undefined
+	) {
+		error('', 'needs folders, decks or delete');
 	}
 
 	const anyKeys = Object.values(keysSeen).some((m) => m.size > 0);
@@ -376,7 +434,9 @@ export function checkPack(pack, files = new Map()) {
 		}
 	});
 
-	const normalized = errors.length ? null : { id: packId, folders, decks };
+	const normalized = errors.length
+		? null
+		: { id: packId, folders, decks, deleteCards: deleteKeys };
 	return { errors, warnings, pack: normalized, assets };
 }
 
@@ -456,8 +516,9 @@ const emptyCounts = () => ({ created: 0, updated: 0, unchanged: 0 });
  * @param {string|null} [options.parentFolderId] - where new top-level
  *   folders and decks go
  * @returns {{ data, summary, notices: {path, message}[] }} summary counts
- *   folders, decks and cards created/updated/unchanged, and cloze cards
- *   deleted; notices are things the import couldn't do as asked
+ *   folders, decks and cards created/updated/unchanged, cloze cards
+ *   deleted, and the cards the pack deletes (deletedCards: {front}[]);
+ *   notices are things the import couldn't do as asked
  */
 export function applyPack(
 	data,
@@ -478,6 +539,9 @@ export function applyPack(
 		decks: emptyCounts(),
 		cards: emptyCounts(),
 		clozeCardsDeleted: 0,
+		// Cards the pack deletes (delete.cards and "reverse": false), each
+		// { front } for the preview
+		deletedCards: [],
 	};
 	const notices = [];
 	const keyOf = (key) => (pack.id && key ? `${pack.id}/${key}` : null);
@@ -598,12 +662,19 @@ export function applyPack(
 				reversedCard(forward.card, newCardId(now), now)
 			);
 			summary.cards.created += 1;
-		} else if (!card.reverse && hasReverse) {
-			notices.push({
-				path,
-				message:
-					'has a reversed card from an earlier import; imports never delete cards, so it stays',
-			});
+		} else if (card.reverse === false && hasReverse) {
+			const reverse = placed.filter(
+				({ card: c }) => c.template === 'reverse'
+			);
+			reverse.forEach(({ card: c }) =>
+				summary.deletedCards.push({ front: c.front ?? note.back })
+			);
+			summary.cards.updated -= changed ? reverse.length : 0;
+			summary.cards.unchanged -= changed ? 0 : reverse.length;
+			next = deleteCards(
+				next,
+				reverse.map(({ card: c }) => c.cardId)
+			);
 		}
 	};
 
@@ -703,6 +774,33 @@ export function applyPack(
 		applyFolder(f, parentFolderId, `folders[${i}]`)
 	);
 	pack.decks.forEach((d, i) => applyDeck(d, parentFolderId, `decks[${i}]`));
+
+	// Deletes go last; checkPack made sure no card in the pack is deleted
+	const doomed = [];
+	(pack.deleteCards || []).forEach((key, i) => {
+		const note = next.notes.find((n) => matches(n, 'noteId', key));
+		const placed = note ? cardsOfNote(note.noteId) : [];
+		if (!placed.length) {
+			notices.push({
+				path: `delete.cards[${i}]`,
+				message: `no card with key "${key}" from this pack (already deleted?), nothing to do`,
+			});
+			return;
+		}
+		placed.forEach(({ card: c }) => {
+			doomed.push(c.cardId);
+			summary.deletedCards.push({
+				front:
+					c.front ??
+					(note.type === 'cloze'
+						? note.text
+						: c.template === 'reverse'
+							? note.back
+							: note.front),
+			});
+		});
+	});
+	next = deleteCards(next, doomed);
 
 	return { data: next, summary, notices };
 }

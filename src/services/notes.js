@@ -221,6 +221,30 @@ export function stripNoteFields(data) {
 }
 
 /**
+ * Delete cards from any deck. A surviving reversed partner keeps the note;
+ * a note left with no cards is dropped. Reviews go with the card.
+ * @param {Object} data - app data
+ * @param {Iterable<string>} cardIds
+ */
+export function deleteCards(data, cardIds) {
+	const ids = new Set(cardIds);
+	if (ids.size === 0) return data;
+	const decks = (data.decks || []).map((deck) =>
+		deck.cards?.some((c) => ids.has(c.cardId))
+			? { ...deck, cards: deck.cards.filter((c) => !ids.has(c.cardId)) }
+			: deck
+	);
+	const used = new Set(
+		decks.flatMap((deck) => (deck.cards || []).map((c) => c.noteId))
+	);
+	return {
+		...data,
+		decks,
+		notes: (data.notes || []).filter((n) => used.has(n.noteId)),
+	};
+}
+
+/**
  * Change the text a card shows, by changing its note. Its reversed partner,
  * if any, changes with it. For a cloze card, `front` is the note's text and
  * `back` its extra (see setClozeText).

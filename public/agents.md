@@ -62,7 +62,7 @@ JSON Schema: https://flashcards.joelbreit.com/flashcards-pack.schema.json
 ```
 
 - `format` and `version` are required as shown.
-- Top level: `folders` and/or `decks`. Folders can nest (`folders` inside a
+- Top level: `folders` and/or `decks` (and `delete`, see below). Folders can nest (`folders` inside a
   folder). Top-level items go into the folder the user imports from.
 - A card is **basic** (`front` + `back`, optional `reverse: true` to also add
   the back→front card) or **cloze** (`cloze` + optional `extra`, shown on the
@@ -94,10 +94,30 @@ at most ~40% of the screen high.
 Give the pack an `id` and every folder, deck and card a `key` (unique within
 the pack for its kind; short, stable, e.g. `"mito"`). Importing a pack with
 the same `id` again then **updates** those items in place (keeping review
-history) and adds new ones. Imports never delete, so to remove something the
-user deletes it in the app. Without `id`/`key`, every import adds new copies.
-A card can't change between basic and cloze; give it a new key instead.
-Removing a cloze number from a card's text deletes that number's card.
+history) and adds new ones. An item left out of the pack stays as it is.
+Without `id`/`key`, every import adds new copies. A card can't change between
+basic and cloze; give it a new key instead.
+
+**Deleting cards**: list their keys in `delete.cards` (the pack needs its
+`id`). Deleting erases the card's review history, so only delete when the
+user asks, or for a clear duplicate or mistake; to improve a card, edit it in
+place instead. A deleted key must not also be a card in the pack. Deleting a
+cloze card's key deletes all its numbers; a basic card's key deletes it and
+its reversed card. The user sees the cards to be deleted before importing.
+
+```json
+{
+	"format": "flashcards-pack",
+	"version": 1,
+	"id": "cell-biology",
+	"delete": { "cards": ["secretory-path"] }
+}
+```
+
+Other deletes: `"reverse": false` on a card deletes its reversed card
+(leaving `reverse` out keeps it), and removing a cloze number from a card's
+text deletes that number's card. Folders and decks are never deleted by an
+import; tell the user to delete them in the app.
 
 ## Editing an exported pack
 
@@ -111,8 +131,9 @@ keys. To edit it:
 - New folders, decks and cards get new short keys (or none).
 - Keep the `asset:` image links you don't change; return the pack with the
   same images (in the zip, or in `assets`).
-- To remove an item, leave it in and tell the user to delete it in the app:
-  an item left out of the pack stays as it is.
+- To delete a card, take it out of its deck and put its key in
+  `delete.cards` (see above); an item simply left out stays as it is. To
+  remove a folder or deck, tell the user to delete it in the app.
 - An exported pack has no review progress; importing it keeps the progress
   the user already has.
 

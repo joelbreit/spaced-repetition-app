@@ -6,6 +6,7 @@ import {
 import { DEFAULT_CONTAINER_COLOR } from '../config/containerColors';
 import {
 	canReverse,
+	deleteCards as deleteCardsFrom,
 	newClozeNoteAndCards,
 	newNoteAndCard,
 	reversedCard,
@@ -271,20 +272,7 @@ export function useDeckOperations() {
 	// Delete cards from any deck. A surviving partner keeps the note and can
 	// be reverse-duplicated again; a note with no cards left is dropped.
 	const deleteCards = (cardIds) => {
-		const ids = new Set(cardIds);
-		setAppData((prev) => ({
-			...prev,
-			decks: (prev.decks || []).map((deck) =>
-				deck.cards.some((c) => ids.has(c.cardId))
-					? {
-							...deck,
-							cards: deck.cards.filter(
-								(card) => !ids.has(card.cardId)
-							),
-						}
-					: deck
-			),
-		}));
+		setAppData((prev) => deleteCardsFrom(prev, cardIds));
 	};
 
 	const addFolder = (

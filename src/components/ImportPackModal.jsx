@@ -6,6 +6,7 @@ import {
 	ClipboardCopy,
 	FileUp,
 	Loader2,
+	Trash2,
 	X,
 	XCircle,
 } from 'lucide-react';
@@ -53,6 +54,35 @@ function ProblemList({ items, tone }) {
 				<li className="pl-6">…and {items.length - MAX_LISTED} more</li>
 			)}
 		</ul>
+	);
+}
+
+// The cards a pack deletes, shown before the import so nothing goes unseen
+function DeletedCards({ cards, done }) {
+	if (!cards?.length) return null;
+	return (
+		<div className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-3 text-sm text-red-700 dark:text-red-300">
+			<p className="flex items-center gap-2 font-semibold">
+				<Trash2 className="h-4 w-4 shrink-0" />
+				{done
+					? `Deleted ${plural(cards.length, 'card')}, with review history`
+					: `Deletes ${plural(cards.length, 'card')}, with review history:`}
+			</p>
+			{!done && (
+				<ul className="mt-2 list-disc space-y-0.5 pl-6">
+					{cards.slice(0, MAX_LISTED).map((card, i) => (
+						<li key={i} className="break-words">
+							{card.front?.length > 120
+								? `${card.front.slice(0, 120)}…`
+								: card.front}
+						</li>
+					))}
+					{cards.length > MAX_LISTED && (
+						<li>…and {cards.length - MAX_LISTED} more</li>
+					)}
+				</ul>
+			)}
+		</div>
 	);
 }
 
@@ -360,6 +390,10 @@ export default function ImportPackModal({ parentFolderId = null, onClose }) {
 										)}
 									</ul>
 								)}
+								<DeletedCards
+									cards={result.summary?.deletedCards}
+									done={step === 'done'}
+								/>
 								{step === 'done' &&
 									result.failedUploads > 0 && (
 										<p className="text-sm text-orange-600 dark:text-orange-400">

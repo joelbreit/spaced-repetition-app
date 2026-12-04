@@ -11,6 +11,9 @@
 		},
 		{
 			"required": ["decks"]
+		},
+		{
+			"required": ["delete"]
 		}
 	],
 	"properties": {
@@ -36,6 +39,20 @@
 			"items": {
 				"$ref": "#/$defs/deck"
 			}
+		},
+		"delete": {
+			"type": "object",
+			"description": "Cards to delete, with their review history, by the keys of earlier imports of this pack (needs id). A deleted key can't also be a card in the pack",
+			"properties": {
+				"cards": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				}
+			},
+			"additionalProperties": false
 		},
 		"assets": {
 			"type": "object",
@@ -264,7 +281,7 @@
 						},
 						"reverse": {
 							"type": "boolean",
-							"description": "Also add the back-to-front card"
+							"description": "true also adds the back-to-front card; false deletes it if an earlier import added it; left out, an existing one stays"
 						}
 					}
 				},
