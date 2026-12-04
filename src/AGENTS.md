@@ -165,6 +165,12 @@ Common deck operations:
 - Duplicate cards (create reverse cards)
 - Move deck to folder
 
+### `useExportPack.js`
+
+`exportPack({ folderId } | { deckId })` downloads a folder or deck as a pack
+(`buildPack` + `packFile` in `services/pack.js`; a `.zip` when cards have
+images), and reports anything the pack couldn't express.
+
 ### `useNotification.js`
 
 Wrapper for NotificationContext.

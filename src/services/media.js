@@ -164,6 +164,12 @@ export function getMediaUrl(name) {
 	return loading.get(name);
 }
 
+/** An image's bytes, from wherever getMediaUrl finds it (for export) */
+export async function getMediaBlob(name) {
+	const url = await getMediaUrl(name);
+	return (await fetch(url)).blob();
+}
+
 /** The URL if it's ready now (no flash of a placeholder), else null */
 export const getMediaUrlNow = (name) => objectUrls.get(name) || null;
 

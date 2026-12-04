@@ -11,6 +11,11 @@
 // folder, deck or note), so importing the pack again updates them in place,
 // review history and all, instead of adding copies. Nothing is ever deleted
 // by an import, except cloze cards whose number left the text.
+//
+// Export (buildPack) writes a folder or deck back out as a pack with the
+// reserved id "local" and the app's own ids as keys. Importing a "local" pack
+// matches those keys against folderId, deckId and noteId directly, so a pack
+// exported, edited (e.g. by an agent) and imported again updates in place.
 
 import { CONTAINER_COLORS } from '../config/containerColors';
 import { CONTAINER_ICONS } from '../config/containerIcons';
@@ -25,6 +30,8 @@ import {
 
 export const PACK_FORMAT = 'flashcards-pack';
 export const PACK_VERSION = 1;
+// The id of packs exported from the app: their keys are the app's own ids
+export const LOCAL_PACK_ID = 'local';
 
 const IMAGE_TYPES = {
 	svg: 'image/svg+xml',
@@ -474,6 +481,11 @@ export function applyPack(
 	};
 	const notices = [];
 	const keyOf = (key) => (pack.id && key ? `${pack.id}/${key}` : null);
+	// An exported pack's keys are the app's own ids (see buildPack)
+	const isLocal = pack.id === LOCAL_PACK_ID;
+	const matches = (item, idField, key) =>
+		key != null &&
+		(item.importKey === keyOf(key) || (isLocal && item[idField] === key));
 	const findDeck = (deckId) => next.decks.find((d) => d.deckId === deckId);
 	const cardsOfNote = (noteId) =>
 		next.decks.flatMap((d) =>
@@ -485,7 +497,7 @@ export function applyPack(
 	const applyCard = (card, deckId, path) => {
 		const importKey = keyOf(card.key);
 		const noteIndex = importKey
-			? next.notes.findIndex((n) => n.importKey === importKey)
+			? next.notes.findIndex((n) => matches(n, 'noteId', card.key))
 			: -1;
 		const note = noteIndex === -1 ? null : next.notes[noteIndex];
 		const placed = note ? cardsOfNote(note.noteId) : [];
@@ -598,7 +610,7 @@ export function applyPack(
 	const applyDeck = (deck, parentId, path) => {
 		const importKey = keyOf(deck.key);
 		let existing = importKey
-			? next.decks.find((d) => d.importKey === importKey)
+			? next.decks.find((d) => matches(d, 'deckId', deck.key))
 			: null;
 		if (existing) {
 			const look = {
@@ -640,7 +652,7 @@ export function applyPack(
 	const applyFolder = (folder, parentId, path) => {
 		const importKey = keyOf(folder.key);
 		let existing = importKey
-			? next.folders.find((f) => f.importKey === importKey)
+			? next.folders.find((f) => matches(f, 'folderId', folder.key))
 			: null;
 		if (existing) {
 			const look = {
@@ -693,4 +705,196 @@ export function applyPack(
 	pack.decks.forEach((d, i) => applyDeck(d, parentFolderId, `decks[${i}]`));
 
 	return { data: next, summary, notices };
+}
+
+// ---------------------------------------------------------------------------
+// Writing: a folder or deck as a pack
+
+// ![alt](media:{sha256}.{ext})
+const MEDIA_RE =
+	/(!\[[^\]]*\]\()media:([0-9a-f]{64}\.(?:jpg|png|gif|webp|svg))/g;
+
+/**
+ * A folder (with everything in it) or a deck, as a pack. Content only: no
+ * scheduling, reviews, flags or stars. Keys are the app's ids and the pack id
+ * is LOCAL_PACK_ID, so importing the pack again updates the same items.
+ * @param {Object} data - app data (in memory, with notes)
+ * @param {{ folderId?: string, deckId?: string }} scope - what to export
+ * @returns {{ pack: Object, mediaNames: string[], notices: {path, message}[] }}
+ *   the pack, the images its cards use (as asset:NAME, NAME = media name),
+ *   and things it couldn't express
+ */
+export function buildPack(data, { folderId, deckId }) {
+	const notices = [];
+	const notes = new Map((data.notes || []).map((n) => [n.noteId, n]));
+	const folders = data.folders || [];
+	const decks = data.decks || [];
+	// Notes with a reversed card anywhere (it may be in another deck)
+	const reversed = new Set(
+		decks.flatMap((d) =>
+			(d.cards || [])
+				.filter((c) => c.template === 'reverse')
+				.map((c) => c.noteId)
+		)
+	);
+	const mediaNames = new Set();
+	const toAssets = (text) =>
+		(text || '').replace(MEDIA_RE, (match, prefix, name) => {
+			mediaNames.add(name);
+			return `${prefix}asset:${name}`;
+		});
+	const look = (color, symbol) => ({
+		...(CONTAINER_COLORS[color] && { color }),
+		...(CONTAINER_ICONS[symbol] && { symbol }),
+	});
+
+	// Each note goes in the first deck (in export order) holding one of its
+	// cards. A note's cards can be in several decks; a pack can't say that
+	const deckOfNote = new Map(); // noteId -> name of the deck it's in
+	const writeDeck = (deck, path) => {
+		// Its notes, in the order of their first card here
+		const byNote = new Map();
+		(deck.cards || []).forEach((c) => byNote.set(c.noteId, true));
+		const cards = [];
+		byNote.forEach((_, noteId) => {
+			const note = notes.get(noteId);
+			if (!note) return;
+			if (deckOfNote.has(noteId)) {
+				notices.push({
+					path,
+					message: `"${deck.deckName}": a card whose note is also in "${deckOfNote.get(noteId)}" is exported there only (a pack keeps a note's cards in one deck)`,
+				});
+				return;
+			}
+			if (note.type === 'cloze') {
+				if (clozeOrds(note.text || '').length === 0) {
+					notices.push({
+						path,
+						message: `"${deck.deckName}": a cloze card with no deletions was left out`,
+					});
+					return;
+				}
+				deckOfNote.set(noteId, deck.deckName);
+				cards.push({
+					key: noteId,
+					cloze: toAssets(note.text).trim(),
+					...(note.extra?.trim() && {
+						extra: toAssets(note.extra).trim(),
+					}),
+				});
+				return;
+			}
+			if (!isText(note.front) || !isText(note.back)) {
+				notices.push({
+					path,
+					message: `"${deck.deckName}": a card with an empty ${isText(note.front) ? 'back' : 'front'} was left out`,
+				});
+				return;
+			}
+			deckOfNote.set(noteId, deck.deckName);
+			cards.push({
+				key: noteId,
+				front: toAssets(note.front).trim(),
+				back: toAssets(note.back).trim(),
+				...(reversed.has(noteId) && { reverse: true }),
+			});
+		});
+		return {
+			key: deck.deckId,
+			name: deck.deckName || 'Untitled deck',
+			...look(deck.deckColor, deck.deckSymbol),
+			cards,
+		};
+	};
+
+	const writeFolder = (folder, path) => {
+		const subfolders = folders.filter(
+			(f) => f.parentFolderId === folder.folderId
+		);
+		const ownDecks = decks.filter(
+			(d) => d.parentFolderId === folder.folderId
+		);
+		// Its own decks first, so a note split across levels goes in the
+		// shallower deck
+		const deckList = ownDecks.map((d, i) =>
+			writeDeck(d, `${path}.decks[${i}]`)
+		);
+		return {
+			key: folder.folderId,
+			name: folder.folderName || 'Untitled folder',
+			...(folder.folderDescription?.trim() && {
+				description: folder.folderDescription.trim(),
+			}),
+			...look(folder.folderColor, folder.folderSymbol),
+			folders: subfolders.map((f, i) =>
+				writeFolder(f, `${path}.folders[${i}]`)
+			),
+			decks: deckList,
+		};
+	};
+
+	const pack = {
+		format: PACK_FORMAT,
+		version: PACK_VERSION,
+		id: LOCAL_PACK_ID,
+	};
+	if (deckId) {
+		const deck = decks.find((d) => d.deckId === deckId);
+		if (!deck) throw new Error('Deck not found');
+		pack.name = deck.deckName;
+		pack.decks = [writeDeck(deck, 'decks[0]')];
+	} else {
+		const folder = folders.find((f) => f.folderId === folderId);
+		if (!folder) throw new Error('Folder not found');
+		pack.name = folder.folderName;
+		pack.folders = [writeFolder(folder, 'folders[0]')];
+	}
+	return { pack, mediaNames: [...mediaNames], notices };
+}
+
+/**
+ * A pack as a file to download: pack.json, or a .zip of pack.json and its
+ * images when cards have any
+ * @param {Object} pack - from buildPack
+ * @param {string[]} mediaNames - from buildPack
+ * @param {(name: string) => Promise<Blob>} getImage - an image's bytes
+ * @returns {Promise<{ blob: Blob, fileName: string }>}
+ * @throws {Error} naming the images that couldn't be loaded
+ */
+export async function packFile(pack, mediaNames, getImage) {
+	const base =
+		(pack.name || 'pack')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-|-$/g, '')
+			.slice(0, 60) || 'pack';
+	const json = JSON.stringify(pack, null, '\t');
+	if (mediaNames.length === 0) {
+		return {
+			blob: new Blob([json], { type: 'application/json' }),
+			fileName: `${base}.pack.json`,
+		};
+	}
+	const results = await Promise.allSettled(
+		mediaNames.map(async (name) => [
+			name,
+			new Uint8Array(await (await getImage(name)).arrayBuffer()),
+		])
+	);
+	const failed = results.filter((r) => r.status === 'rejected');
+	if (failed.length) {
+		throw new Error(
+			`${failed.length} of ${mediaNames.length} images couldn't be loaded (${failed[0].reason?.message || 'unknown error'})`
+		);
+	}
+	const { zipSync, strToU8 } = await import('fflate');
+	const entries = { 'pack.json': strToU8(json) };
+	// Images are already compressed (except SVG): store them as they are
+	results.forEach(({ value: [name, bytes] }) => {
+		entries[name] = name.endsWith('.svg') ? bytes : [bytes, { level: 0 }];
+	});
+	return {
+		blob: new Blob([zipSync(entries)], { type: 'application/zip' }),
+		fileName: `${base}.pack.zip`,
+	};
 }

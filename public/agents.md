@@ -99,6 +99,26 @@ user deletes it in the app. Without `id`/`key`, every import adds new copies.
 A card can't change between basic and cloze; give it a new key instead.
 Removing a cloze number from a card's text deletes that number's card.
 
+## Editing an exported pack
+
+The user can export a folder or deck from the app (**Export Pack**, a
+`.pack.json`, or a `.pack.zip` with `pack.json` and its images) and give it
+to you to improve. Such a pack has `"id": "local"` and the app's own ids as
+keys. To edit it:
+
+- Keep `"id": "local"` and every existing `key` exactly as they are; change
+  the text of an item in place. Never reuse a key for a different item.
+- New folders, decks and cards get new short keys (or none).
+- Keep the `asset:` image links you don't change; return the pack with the
+  same images (in the zip, or in `assets`).
+- To remove an item, leave it in and tell the user to delete it in the app:
+  an item left out of the pack stays as it is.
+- An exported pack has no review progress; importing it keeps the progress
+  the user already has.
+
+`local` is reserved for exported packs: don't use it as the `id` of a pack
+you write yourself.
+
 ## Look
 
 `color`: teal (default), blue, indigo, violet, pink, red, orange, amber,
