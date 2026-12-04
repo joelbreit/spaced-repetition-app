@@ -155,7 +155,7 @@ deck isn't synced: a card that moves or comes back is added at the end.
 			"folderColor": "blue", // optional key from src/config/containerColors.js, defaults to "teal"
 			"folderSymbol": "folder", // lucide icon key from src/config/containerIcons.js
 			"parentFolderId": null, // null or missing = root level, otherwise references another folderId
-			"importKey": "pack-id/key", // optional: made by Import Pack (src/services/pack.js), so re-importing the pack updates it
+			"importKey": "pack-id/key", // optional: made by Import Pack (src/services/pack.js), so re-importing the pack updates it. Packs exported from the app (id "local") use the folderId/deckId/noteId itself as the key instead
 			"createdAt": 1234567890,
 			"updatedAt": 1234567890 // v7: set by sync
 		}

@@ -21,10 +21,12 @@ import {
 	CheckSquare,
 	FolderInput,
 	Trash2,
+	Download,
 } from 'lucide-react';
 import { useNotification } from '../hooks/useNotification';
 import { useAppData } from '../contexts/AppDataContext';
 import { useDeckOperations } from '../hooks/useDeckOperations';
+import { useExportPack } from '../hooks/useExportPack';
 import {
 	calculateLearningStrength,
 	getPerDayReviewRate,
@@ -57,6 +59,7 @@ export default function DeckCardsView({ onEditCard, onStartReview }) {
 		deleteCards,
 	} = useDeckOperations();
 	const { showConfirmation, showSuccess, showError } = useNotification();
+	const { exportPack, exporting } = useExportPack();
 
 	// 'basic' (front/back) or 'cloze'; kept while the page is open
 	const [newCardType, setNewCardType] = useState('basic');
@@ -555,6 +558,17 @@ export default function DeckCardsView({ onEditCard, onStartReview }) {
 								Import Cards
 							</span>
 						</label>
+						<button
+							onClick={() => exportPack({ deckId })}
+							disabled={exporting}
+							className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:opacity-50"
+							title="Export this deck as a pack, to share or to edit (e.g. with an AI agent) and import again"
+						>
+							<Download className="h-5 w-5" />
+							<span className="hidden lg:inline">
+								Export Pack
+							</span>
+						</button>
 						<button
 							onClick={() => setShowMoveDialog(true)}
 							className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"

@@ -213,10 +213,13 @@ To make folders, decks and cards for the user, write a **pack**: one JSON file
 in the format described in `public/agents.md` (served at
 https://flashcards.joelbreit.com/agents.md, with the JSON Schema
 `public/flashcards-pack.schema.json`). The user imports it with **Import
-Pack** on the home page. Don't edit S3 data directly.
+Pack** on the home page. Don't edit S3 data directly. To change content the
+user already has, ask them to **Export Pack** the folder or deck (button on
+each folder/deck, and in a deck's header), edit that pack keeping its
+`"id": "local"` and keys, and give it back to import.
 
 Changing the pack format means changing `src/services/pack.js` (reading,
-checking, applying), `public/agents.md` and the schema together; keep
+checking, applying, and writing with `buildPack`/`packFile`), `public/agents.md` and the schema together; keep
 `version: 1` packs importable.
 
 ### Adding New Card/Deck Properties

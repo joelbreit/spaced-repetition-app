@@ -7,6 +7,7 @@ import {
 	GripVertical,
 	Folder,
 	Archive,
+	Download,
 } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -49,6 +50,7 @@ export default function SortableContainerItem({
 	onStartReview,
 	onStartFolderReview,
 	onToggleArchive,
+	onExport,
 	isDraggable,
 	appData, // Needed to count folder contents
 }) {
@@ -570,6 +572,18 @@ export default function SortableContainerItem({
 									!folderStats ||
 									folderStats.deckCount === 0))) && (
 							<div className="flex-1" />
+						)}
+						{onExport && (
+							<button
+								onClick={(e) => {
+									e.stopPropagation();
+									onExport(item.id);
+								}}
+								className="p-2 text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors duration-200"
+								title={`Export ${isFolder ? 'folder' : 'deck'} as a pack (to share, or to edit and import again)`}
+							>
+								<Download className="h-4 w-4" />
+							</button>
 						)}
 						<button
 							onClick={(e) => {

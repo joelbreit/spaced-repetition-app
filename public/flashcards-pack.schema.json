@@ -23,7 +23,7 @@
 		"id": {
 			"type": "string",
 			"minLength": 1,
-			"description": "Identifies the pack, so importing it again updates the items with keys"
+			"description": "Identifies the pack, so importing it again updates the items with keys. \"local\" is reserved for packs exported from the app, whose keys are the app's own ids"
 		},
 		"folders": {
 			"type": "array",

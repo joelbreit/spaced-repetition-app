@@ -25,6 +25,7 @@ import {
 import { useNotification } from '../hooks/useNotification';
 import { useAppData } from '../contexts/AppDataContext';
 import { useDeckOperations } from '../hooks/useDeckOperations';
+import { useExportPack } from '../hooks/useExportPack';
 import StudyStatistics from './StudyStatistics';
 import SortableContainerItem from './SortableContainerItem';
 import Breadcrumbs from './Breadcrumbs';
@@ -54,6 +55,7 @@ export default function FolderBrowserView({
 		toggleArchiveDeck,
 	} = useDeckOperations();
 	const { showConfirmation } = useNotification();
+	const { exportPack } = useExportPack();
 
 	const [newDeckName, setNewDeckName] = useState('');
 	const [newDeckSymbol, setNewDeckSymbol] = useState(DEFAULT_DECK_ICON);
@@ -527,6 +529,13 @@ export default function FolderBrowserView({
 										item.type === 'deck'
 											? toggleArchiveDeck
 											: undefined
+									}
+									onExport={(id) =>
+										exportPack(
+											item.type === 'deck'
+												? { deckId: id }
+												: { folderId: id }
+										)
 									}
 									isDraggable={!searchTerm}
 									appData={appData}

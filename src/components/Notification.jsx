@@ -62,7 +62,7 @@ const Notification = ({ notification, onClose }) => {
 						</p>
 					)}
 					{message && (
-						<p className="mt-1 text-sm text-gray-600 dark:text-slate-300">
+						<p className="mt-1 text-sm text-gray-600 dark:text-slate-300 whitespace-pre-line">
 							{message}
 						</p>
 					)}
