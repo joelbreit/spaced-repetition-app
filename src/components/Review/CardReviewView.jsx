@@ -89,6 +89,10 @@ const GRADE_MARKS = {
 
 const RECENT_GRADE_COUNT = 5;
 
+// On a phone, Show Answer sits where the grade buttons appear, so ignore
+// grade taps this soon after the answer shows (a double tap)
+const GRADE_TAP_GUARD_MS = 400;
+
 // Arrow keys (existing muscle memory) plus 1-4 (the Anki convention)
 const GRADE_KEYS = {
 	ArrowLeft: 'forgot',
@@ -154,6 +158,7 @@ export default function CardReviewView({
 
 	// Track review timing - start time when card is first viewed
 	const reviewStartTimeRef = useRef(null);
+	const revealedAtRef = useRef(0);
 
 	// Read aloud state
 	const [isLoadingAudio, setIsLoadingAudio] = useState(false);
@@ -204,6 +209,7 @@ export default function CardReviewView({
 	useEffect(() => {
 		if (isFlipped && !hasBeenFlipped) {
 			setHasBeenFlipped(true);
+			revealedAtRef.current = Date.now();
 		}
 	}, [isFlipped, hasBeenFlipped]);
 
@@ -781,9 +787,10 @@ export default function CardReviewView({
 	];
 
 	return (
-		<div className="mx-auto max-w-4xl">
+		<div className="mx-auto max-w-4xl compact:w-full compact:max-w-none compact:flex-1 compact:min-h-0 compact:flex compact:flex-col">
 			{/* Segmented Progress Bar */}
 			<SegmentedProgressBar
+				className="mb-8 compact:mb-3 compact:shrink-0"
 				sections={sections}
 				currentCardIndex={currentCardIndex}
 				totalCards={totalCards}
@@ -810,198 +817,234 @@ export default function CardReviewView({
 				}
 			/>
 
-			{/* Card */}
-			<div className="mb-6" style={{ perspective: '1000px' }}>
-				<div
-					className={`cursor-pointer group animate-scale-in ${
-						animationResult ? 'pointer-events-none' : ''
-					}`}
-					onClick={animationResult ? undefined : onFlip}
-					style={{
-						transformStyle: 'preserve-3d',
-						transform: isFlipped
-							? 'rotateY(180deg)'
-							: 'rotateY(0deg)',
-						transition: flipDuration
-							? `transform ${flipDuration}ms cubic-bezier(0.4, 0.0, 0.2, 1)`
-							: 'none',
-						display: 'grid',
-					}}
-				>
-					{/* Front Side */}
-					<CardSide
-						side="Front"
-						text={currentCard.front}
-						cloze={clozeProps(currentCard, 'front')}
-						animationResult={animationResult}
-						animationColor={getAnimationColor()}
-						isStarred={isStarred}
-						isFlagged={isFlagged}
-						onToggleStar={onToggleStar}
-						onToggleFlag={onToggleFlag}
-						cardId={currentCard.cardId}
-						transform="rotateY(0deg)"
-						deckName={displayDeckName}
-						deckSymbol={displayDeckSymbol}
-						deckColor={displayDeckColor}
-						stats={cardStats}
-					/>
-
-					{/* Back Side */}
-					<CardSide
-						side="Back"
-						text={currentCard.back}
-						cloze={clozeProps(currentCard, 'back')}
-						animationResult={animationResult}
-						animationColor={getAnimationColor()}
-						isStarred={isStarred}
-						isFlagged={isFlagged}
-						onToggleStar={onToggleStar}
-						onToggleFlag={onToggleFlag}
-						cardId={currentCard.cardId}
-						transform="rotateY(180deg)"
-						deckName={displayDeckName}
-						deckSymbol={displayDeckSymbol}
-						deckColor={displayDeckColor}
-						stats={cardStats}
-					/>
-				</div>
-			</div>
-
-			{awaitingAudio && (
-				<div className="-mt-3 mb-3 flex justify-center">
-					<button
-						onClick={commitPendingReview}
-						className="inline-flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 dark:text-slate-300 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
-						title="Skip the rest of the audio (Space)"
+			{/* On a phone the card takes the space the buttons leave, and the
+			    buttons keep one size, so they stay in the same spot whatever
+			    the card holds; turned sideways, the buttons go on the right */}
+			<div className="compact:flex-1 compact:min-h-0 compact:flex compact:flex-col compact:gap-3 short:flex-row">
+				<div className="compact:flex-1 compact:min-h-0 compact:flex compact:flex-col">
+					{/* Card */}
+					<div
+						className="mb-6 compact:mb-0 compact:flex-1 compact:min-h-0"
+						style={{ perspective: '1000px' }}
 					>
-						<Volume2 className="h-4 w-4 animate-pulse text-teal-500" />
-						Next card when audio finishes
-						<span className="font-medium text-teal-600 dark:text-teal-400">
-							Skip
-						</span>
-					</button>
-				</div>
-			)}
+						<div
+							className={`cursor-pointer group animate-scale-in compact:h-full compact:grid-rows-[minmax(0,1fr)] ${
+								animationResult ? 'pointer-events-none' : ''
+							}`}
+							onClick={animationResult ? undefined : onFlip}
+							style={{
+								transformStyle: 'preserve-3d',
+								transform: isFlipped
+									? 'rotateY(180deg)'
+									: 'rotateY(0deg)',
+								transition: flipDuration
+									? `transform ${flipDuration}ms cubic-bezier(0.4, 0.0, 0.2, 1)`
+									: 'none',
+								display: 'grid',
+							}}
+						>
+							{/* Front Side */}
+							<CardSide
+								side="Front"
+								text={currentCard.front}
+								cloze={clozeProps(currentCard, 'front')}
+								animationResult={animationResult}
+								animationColor={getAnimationColor()}
+								isStarred={isStarred}
+								isFlagged={isFlagged}
+								onToggleStar={onToggleStar}
+								onToggleFlag={onToggleFlag}
+								cardId={currentCard.cardId}
+								transform="rotateY(0deg)"
+								deckName={displayDeckName}
+								deckSymbol={displayDeckSymbol}
+								deckColor={displayDeckColor}
+								stats={cardStats}
+							/>
 
-			{/* Review buttons */}
-			<div className="space-y-6">
-				{hasBeenFlipped ? (
-					<div>
-						<h3 className="mb-3 text-center text-base font-medium text-gray-500 dark:text-slate-400">
-							Grade this card
-						</h3>
-						<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-							{GRADES.map((grade) => (
-								<button
-									key={grade.result}
-									onClick={() => handleReview(grade.result)}
-									disabled={!!animationResult}
-									title={`${grade.label} — next review in ${prettyPrintInterval(previewIntervals[grade.result])}`}
-									className={`relative px-6 py-3 sm:py-4 ${grade.button} text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed ${
-										selectedReview === grade.result
-											? `ring-4 ${grade.selected} scale-105 shadow-2xl`
-											: 'disabled:opacity-50'
-									}`}
-								>
-									<span className="absolute top-1.5 right-2 hidden pointer-fine:inline-flex items-center justify-center min-w-5 h-5 px-1 rounded bg-white/20 text-[11px] font-semibold leading-none">
-										{grade.hint}
-									</span>
-									<div className="text-lg font-semibold">
-										{grade.label}
-									</div>
-									<div className="text-sm opacity-90 tabular-nums">
-										{formatIntervalShort(
-											previewIntervals[grade.result]
-										)}
-									</div>
-								</button>
-							))}
+							{/* Back Side */}
+							<CardSide
+								side="Back"
+								text={currentCard.back}
+								cloze={clozeProps(currentCard, 'back')}
+								animationResult={animationResult}
+								animationColor={getAnimationColor()}
+								isStarred={isStarred}
+								isFlagged={isFlagged}
+								onToggleStar={onToggleStar}
+								onToggleFlag={onToggleFlag}
+								cardId={currentCard.cardId}
+								transform="rotateY(180deg)"
+								deckName={displayDeckName}
+								deckSymbol={displayDeckSymbol}
+								deckColor={displayDeckColor}
+								stats={cardStats}
+							/>
 						</div>
 					</div>
-				) : (
-					<div className="text-center">
+
+					{awaitingAudio && (
+						<div className="-mt-3 mb-3 compact:mt-2 compact:mb-0 flex justify-center">
+							<button
+								onClick={commitPendingReview}
+								className="inline-flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 dark:text-slate-300 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+								title="Skip the rest of the audio (Space)"
+							>
+								<Volume2 className="h-4 w-4 animate-pulse text-teal-500" />
+								Next card when audio finishes
+								<span className="font-medium text-teal-600 dark:text-teal-400">
+									Skip
+								</span>
+							</button>
+						</div>
+					)}
+				</div>
+
+				{/* Review buttons */}
+				<div className="space-y-6 compact:space-y-3 compact:shrink-0 short:w-80 short:flex short:flex-col short:justify-end">
+					{hasBeenFlipped ? (
+						<div>
+							<h3 className="mb-3 text-center text-base font-medium text-gray-500 dark:text-slate-400 compact:hidden">
+								Grade this card
+							</h3>
+							<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 short:grid-cols-2 short:gap-2">
+								{GRADES.map((grade) => (
+									<button
+										key={grade.result}
+										onClick={() => {
+											// A quick second tap on Show Answer
+											// lands where the grades appear
+											if (
+												Date.now() -
+													revealedAtRef.current <
+												GRADE_TAP_GUARD_MS
+											)
+												return;
+											handleReview(grade.result);
+										}}
+										disabled={!!animationResult}
+										title={`${grade.label} — next review in ${prettyPrintInterval(previewIntervals[grade.result])}`}
+										className={`relative px-6 py-3 sm:py-4 compact:h-16 compact:px-2 compact:py-0 ${grade.button} text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed ${
+											selectedReview === grade.result
+												? `ring-4 ${grade.selected} scale-105 shadow-2xl`
+												: 'disabled:opacity-50'
+										}`}
+									>
+										<span className="absolute top-1.5 right-2 hidden pointer-fine:inline-flex items-center justify-center min-w-5 h-5 px-1 rounded bg-white/20 text-[11px] font-semibold leading-none">
+											{grade.hint}
+										</span>
+										<div className="text-lg compact:text-base font-semibold leading-tight">
+											{grade.label}
+										</div>
+										<div className="text-sm opacity-90 tabular-nums">
+											{formatIntervalShort(
+												previewIntervals[grade.result]
+											)}
+										</div>
+									</button>
+								))}
+							</div>
+						</div>
+					) : (
+						<div className="text-center">
+							<button
+								onClick={onFlip}
+								className="inline-flex items-center justify-center gap-3 compact:w-full compact:h-[8.75rem] short:h-[8.5rem] px-8 py-4 bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+							>
+								<RotateCcw className="h-6 w-6" />
+								Show Answer
+								<span className="hidden pointer-fine:inline-flex items-center h-5 px-1.5 rounded bg-white/20 text-[11px] font-semibold">
+									Enter
+								</span>
+							</button>
+						</div>
+					)}
+
+					{/* Action buttons */}
+					<div className="flex justify-center gap-3 flex-wrap compact:gap-2">
 						<button
-							onClick={onFlip}
-							className="inline-flex items-center gap-3 px-8 py-4 bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+							onClick={handleReadAloud}
+							aria-label={isPlayingAudio ? 'Pause' : 'Read aloud'}
+							disabled={isLoadingAudio || !canReadAloud}
+							className="relative flex items-center gap-2 px-4 compact:px-3 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+							title={
+								!canReadAloud
+									? 'Sign in to listen'
+									: isPlayingAudio
+										? 'Pause'
+										: 'Read aloud (Space)'
+							}
 						>
-							<RotateCcw className="h-6 w-6" />
-							Show Answer
-							<span className="hidden pointer-fine:inline-flex items-center h-5 px-1.5 rounded bg-white/20 text-[11px] font-semibold">
-								Enter
+							<AudioProgressBorder
+								audioRef={audioPlayerRef}
+								isPlaying={isPlayingAudio}
+								resetKey={`${currentCardIndex}-${isFlipped}`}
+							/>
+							{isLoadingAudio ? (
+								<Loader2 className="h-5 w-5 animate-spin" />
+							) : isPlayingAudio ? (
+								<Pause className="h-5 w-5" />
+							) : (
+								<Volume2 className="h-5 w-5" />
+							)}
+							<span className="hidden sm:inline short:hidden">
+								{isPlayingAudio ? 'Pause' : 'Listen'}
+							</span>
+						</button>
+						<button
+							onClick={() => onEditCard(currentCard.cardId)}
+							title="Edit card"
+							aria-label="Edit card"
+							className="flex items-center gap-2 px-4 compact:px-3 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+						>
+							<Edit className="h-5 w-5" />
+							<span className="hidden sm:inline short:hidden">
+								Edit
+							</span>
+						</button>
+						<button
+							onClick={() => setShowSettingsModal(true)}
+							title="Review settings"
+							aria-label="Review settings"
+							className="flex items-center gap-2 px-4 compact:px-3 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+						>
+							<Settings className="h-5 w-5" />
+							<span className="hidden sm:inline short:hidden">
+								Settings
+							</span>
+						</button>
+						<button
+							onClick={onUndo}
+							aria-label="Undo last review"
+							disabled={!canUndo || !!animationResult}
+							className="flex items-center gap-2 px-4 compact:px-3 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:opacity-40 disabled:cursor-not-allowed"
+							title="Undo last review (Z)"
+						>
+							<Undo2 className="h-5 w-5" />
+							<span className="hidden sm:inline short:hidden">
+								Undo
+							</span>
+						</button>
+						<button
+							onClick={() => setShowShortcuts(true)}
+							className="hidden pointer-fine:flex items-center gap-2 px-4 compact:px-3 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+							title="Keyboard shortcuts (?)"
+							aria-label="Keyboard shortcuts"
+						>
+							<Keyboard className="h-5 w-5" />
+						</button>
+						<button
+							onClick={onEndReview}
+							title="End review"
+							aria-label="End review"
+							className="flex items-center gap-2 px-4 compact:px-3 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+						>
+							<X className="h-5 w-5" />
+							<span className="hidden sm:inline short:hidden">
+								End
 							</span>
 						</button>
 					</div>
-				)}
-
-				{/* Action buttons */}
-				<div className="flex justify-center gap-3 flex-wrap">
-					<button
-						onClick={handleReadAloud}
-						disabled={isLoadingAudio || !canReadAloud}
-						className="relative flex items-center gap-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-						title={
-							!canReadAloud
-								? 'Sign in to listen'
-								: isPlayingAudio
-									? 'Pause'
-									: 'Read aloud (Space)'
-						}
-					>
-						<AudioProgressBorder
-							audioRef={audioPlayerRef}
-							isPlaying={isPlayingAudio}
-							resetKey={`${currentCardIndex}-${isFlipped}`}
-						/>
-						{isLoadingAudio ? (
-							<Loader2 className="h-5 w-5 animate-spin" />
-						) : isPlayingAudio ? (
-							<Pause className="h-5 w-5" />
-						) : (
-							<Volume2 className="h-5 w-5" />
-						)}
-						<span className="hidden sm:inline">
-							{isPlayingAudio ? 'Pause' : 'Listen'}
-						</span>
-					</button>
-					<button
-						onClick={() => onEditCard(currentCard.cardId)}
-						className="flex items-center gap-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
-					>
-						<Edit className="h-5 w-5" />
-						<span className="hidden sm:inline">Edit</span>
-					</button>
-					<button
-						onClick={() => setShowSettingsModal(true)}
-						className="flex items-center gap-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
-					>
-						<Settings className="h-5 w-5" />
-						<span className="hidden sm:inline">Settings</span>
-					</button>
-					<button
-						onClick={onUndo}
-						disabled={!canUndo || !!animationResult}
-						className="flex items-center gap-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:opacity-40 disabled:cursor-not-allowed"
-						title="Undo last review (Z)"
-					>
-						<Undo2 className="h-5 w-5" />
-						<span className="hidden sm:inline">Undo</span>
-					</button>
-					<button
-						onClick={() => setShowShortcuts(true)}
-						className="hidden pointer-fine:flex items-center gap-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
-						title="Keyboard shortcuts (?)"
-						aria-label="Keyboard shortcuts"
-					>
-						<Keyboard className="h-5 w-5" />
-					</button>
-					<button
-						onClick={onEndReview}
-						className="flex items-center gap-2 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-					>
-						<X className="h-5 w-5" />
-						<span className="hidden sm:inline">End</span>
-					</button>
 				</div>
 			</div>
 

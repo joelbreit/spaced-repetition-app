@@ -533,11 +533,21 @@ function OverviewPage() {
 		);
 	}
 
+	const isStudying = currentView === 'review' && !!reviewDeck;
+
 	return (
-		<div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex flex-col">
+		<div
+			className={`min-h-screen bg-gray-50 dark:bg-slate-900 flex flex-col ${
+				// On a phone, studying fits one screen: the card scrolls
+				// inside itself and the buttons stay put at the bottom
+				isStudying ? 'compact:h-dvh compact:min-h-0' : ''
+			}`}
+		>
 			<NotificationContainer />
 
-			<DemoBanner />
+			<div className={isStudying ? 'compact:hidden' : ''}>
+				<DemoBanner />
+			</div>
 
 			<Header
 				user={user}
@@ -547,7 +557,13 @@ function OverviewPage() {
 			/>
 
 			{/* Main content */}
-			<main className="flex-1 mx-auto max-w-7xl px-6 py-8 w-full">
+			<main
+				className={`flex-1 mx-auto max-w-7xl px-6 py-8 w-full ${
+					isStudying
+						? 'compact:flex compact:flex-col compact:min-h-0 compact:px-3 compact:pt-3 compact:pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+						: ''
+				}`}
+			>
 				{currentView === null && (
 					<Routes>
 						<Route
@@ -724,7 +740,9 @@ function OverviewPage() {
 				)}
 			</main>
 
-			<Footer />
+			<div className={isStudying ? 'compact:hidden' : ''}>
+				<Footer />
+			</div>
 
 			{/* Auth Modal - shown when user clicks Sign In or Sign Up */}
 			{!isAuthenticated && showAuthModal && (

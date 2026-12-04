@@ -3,6 +3,19 @@
 /* Dark mode follows the .dark class ThemeContext sets (system, light or dark) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Phone screens: narrow, or turned sideways so there's little height.
+   The study screen fits itself to one screen here (no page scroll). */
+@custom-variant compact {
+	@media (max-width: 639.98px) {
+		@slot;
+	}
+	@media (orientation: landscape) and (max-height: 500px) {
+		@slot;
+	}
+}
+/* A phone turned sideways: card on the left, buttons on the right */
+@custom-variant short (@media (orientation: landscape) and (max-height: 500px));
+
 /* Custom animations and design tokens */
 @keyframes shimmer {
 	0% {

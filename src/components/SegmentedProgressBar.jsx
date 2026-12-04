@@ -10,6 +10,7 @@ export default function SegmentedProgressBar({
 	currentCardIndex,
 	totalCards,
 	footerAction = null,
+	className = 'mb-8',
 }) {
 	// Filter out empty sections
 	const activeSections = sections.filter((section) => section.total > 0);
@@ -91,7 +92,7 @@ export default function SegmentedProgressBar({
 	};
 
 	return (
-		<div className="mb-8">
+		<div className={className}>
 			{/* Progress bars container */}
 			<div className="flex gap-2 items-end">
 				{activeSections.map((section, index) => {
@@ -180,7 +181,7 @@ export default function SegmentedProgressBar({
 			</div>
 
 			{/* Overall progress indicator */}
-			<div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+			<div className="mt-3 compact:mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
 				<span>
 					Card {Math.min(currentCardIndex + 1, totalCards)} of{' '}
 					{totalCards} overall

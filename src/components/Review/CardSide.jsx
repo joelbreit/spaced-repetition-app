@@ -46,7 +46,7 @@ const CardSide = forwardRef(function CardSide(
 	return (
 		<div
 			ref={ref}
-			className={`backdrop-blur-lg bg-white/80 dark:bg-slate-800/80 border border-white/20 dark:border-slate-700/50 rounded-2xl shadow-2xl min-h-[100px] relative overflow-hidden transition-all flex flex-col ${
+			className={`backdrop-blur-lg bg-white/80 dark:bg-slate-800/80 border border-white/20 dark:border-slate-700/50 rounded-2xl shadow-2xl min-h-[100px] compact:min-h-0 relative overflow-hidden transition-all flex flex-col ${
 				animationResult ? animationColor : ''
 			}`}
 			style={{
@@ -123,8 +123,13 @@ const CardSide = forwardRef(function CardSide(
 			</div>
 
 			{/* Content */}
-			{/* m-auto centers short content but lets long content scroll from the top */}
-			<div className="flex-1 flex min-h-[180px] max-h-[55vh] overflow-y-auto overscroll-contain p-6">
+			{/* m-auto centers short content but lets long content scroll from the top.
+			    On a phone the card fills the space above the buttons instead of
+			    capping at 55vh. Keyed by card so each new card starts at the top. */}
+			<div
+				key={cardId}
+				className="flex-1 flex min-h-[180px] max-h-[55vh] compact:min-h-0 compact:max-h-none overflow-y-auto overscroll-contain p-6 compact:p-5"
+			>
 				<div
 					className={`m-auto w-full max-w-prose break-words font-medium text-gray-900 dark:text-white ${getTextClasses(text)}`}
 				>
@@ -133,8 +138,9 @@ const CardSide = forwardRef(function CardSide(
 			</div>
 
 			{/* Footer - Stats */}
+			{/* Turned sideways there's too little height to spare for stats */}
 			{stats && (
-				<div className="px-4 py-2.5 border-t border-gray-200/50 dark:border-slate-700/50 bg-gray-50/50 dark:bg-slate-900/30">
+				<div className="short:hidden px-4 py-2.5 border-t border-gray-200/50 dark:border-slate-700/50 bg-gray-50/50 dark:bg-slate-900/30">
 					<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs">
 						{stats.map((stat, index) => (
 							<div
