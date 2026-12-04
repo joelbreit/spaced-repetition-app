@@ -156,11 +156,6 @@ recall and carry no wasted words.
   awkward. Context words ("AWS", "HTTP") are fine, and so are parts of the
   term another card defines ("recurrent neural network: a neural network
   that…").
-- **Explain names that beg the question**: when a name says little or nothing
-  about what it names (Electron, Kusto Query Language, Dart), say why it's
-  called that, even if the reason is historical or little known; that is what
-  makes the name stick. Descriptive names (CloudWatch, Simple Queue Service)
-  need no explanation, and this is not a call for etymology.
 - **Spell out acronyms**, preferably on the term side.
 - **Make it hard enough**: a card that can be guessed without studying
   teaches nothing.
