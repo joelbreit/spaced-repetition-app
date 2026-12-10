@@ -538,14 +538,14 @@ function OverviewPage() {
 	return (
 		<div
 			className={`min-h-screen bg-gray-50 dark:bg-slate-900 flex flex-col ${
-				// On a phone, studying fits one screen: the card scrolls
-				// inside itself and the buttons stay put at the bottom
-				isStudying ? 'compact:h-dvh compact:min-h-0' : ''
+				// Studying fits one screen: the card scrolls inside itself
+				// and the buttons stay in the same spot for every card
+				isStudying ? 'h-dvh min-h-0' : ''
 			}`}
 		>
 			<NotificationContainer />
 
-			<div className={isStudying ? 'compact:hidden' : ''}>
+			<div className={isStudying ? 'hidden' : ''}>
 				<DemoBanner />
 			</div>
 
@@ -560,7 +560,7 @@ function OverviewPage() {
 			<main
 				className={`flex-1 mx-auto max-w-7xl px-6 py-8 w-full ${
 					isStudying
-						? 'compact:flex compact:flex-col compact:min-h-0 compact:px-3 compact:pt-3 compact:pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+						? 'flex flex-col min-h-0 sm:py-6 compact:px-3 compact:pt-3 compact:pb-[max(0.75rem,env(safe-area-inset-bottom))]'
 						: ''
 				}`}
 			>
@@ -740,7 +740,7 @@ function OverviewPage() {
 				)}
 			</main>
 
-			<div className={isStudying ? 'compact:hidden' : ''}>
+			<div className={isStudying ? 'hidden' : ''}>
 				<Footer />
 			</div>
 

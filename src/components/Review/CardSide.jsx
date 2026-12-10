@@ -46,7 +46,7 @@ const CardSide = forwardRef(function CardSide(
 	return (
 		<div
 			ref={ref}
-			className={`backdrop-blur-lg bg-white/80 dark:bg-slate-800/80 border border-white/20 dark:border-slate-700/50 rounded-2xl shadow-2xl min-h-[100px] compact:min-h-0 relative overflow-hidden transition-all flex flex-col ${
+			className={`backdrop-blur-lg bg-white/80 dark:bg-slate-800/80 border border-white/20 dark:border-slate-700/50 rounded-2xl shadow-2xl min-h-0 relative overflow-hidden transition-all flex flex-col ${
 				animationResult ? animationColor : ''
 			}`}
 			style={{
@@ -124,11 +124,11 @@ const CardSide = forwardRef(function CardSide(
 
 			{/* Content */}
 			{/* m-auto centers short content but lets long content scroll from the top.
-			    On a phone the card fills the space above the buttons instead of
-			    capping at 55vh. Keyed by card so each new card starts at the top. */}
+			    The card fills the space above the buttons. Keyed by card so each
+			    new card starts at the top. */}
 			<div
 				key={cardId}
-				className="flex-1 flex min-h-[180px] max-h-[55vh] compact:min-h-0 compact:max-h-none overflow-y-auto overscroll-contain p-6 compact:p-5"
+				className="flex-1 flex min-h-0 overflow-y-auto overscroll-contain p-6 compact:p-5"
 			>
 				<div
 					className={`m-auto w-full max-w-prose break-words font-medium text-gray-900 dark:text-white ${getTextClasses(text)}`}

@@ -89,7 +89,7 @@ const GRADE_MARKS = {
 
 const RECENT_GRADE_COUNT = 5;
 
-// On a phone, Show Answer sits where the grade buttons appear, so ignore
+// Show Answer sits where the grade buttons appear, so ignore
 // grade taps this soon after the answer shows (a double tap)
 const GRADE_TAP_GUARD_MS = 400;
 
@@ -787,10 +787,10 @@ export default function CardReviewView({
 	];
 
 	return (
-		<div className="mx-auto max-w-4xl compact:w-full compact:max-w-none compact:flex-1 compact:min-h-0 compact:flex compact:flex-col">
+		<div className="mx-auto w-full max-w-4xl compact:max-w-none flex-1 min-h-0 flex flex-col">
 			{/* Segmented Progress Bar */}
 			<SegmentedProgressBar
-				className="mb-8 compact:mb-3 compact:shrink-0"
+				className="mb-4 compact:mb-3 shrink-0"
 				sections={sections}
 				currentCardIndex={currentCardIndex}
 				totalCards={totalCards}
@@ -817,18 +817,19 @@ export default function CardReviewView({
 				}
 			/>
 
-			{/* On a phone the card takes the space the buttons leave, and the
-			    buttons keep one size, so they stay in the same spot whatever
-			    the card holds; turned sideways, the buttons go on the right */}
-			<div className="compact:flex-1 compact:min-h-0 compact:flex compact:flex-col compact:gap-3 short:flex-row">
-				<div className="compact:flex-1 compact:min-h-0 compact:flex compact:flex-col">
+			{/* The card takes the space the buttons leave (up to a cap on big
+			    screens), and the buttons keep one size, so they stay in the
+			    same spot whatever the card holds; on a phone turned sideways,
+			    the buttons go on the right */}
+			<div className="flex-1 min-h-0 flex flex-col gap-3 sm:gap-4 short:flex-row short:gap-3">
+				<div className="flex-1 min-h-0 flex flex-col sm:max-h-[36rem] compact:max-h-none">
 					{/* Card */}
 					<div
-						className="mb-6 compact:mb-0 compact:flex-1 compact:min-h-0"
+						className="flex-1 min-h-0"
 						style={{ perspective: '1000px' }}
 					>
 						<div
-							className={`cursor-pointer group animate-scale-in compact:h-full compact:grid-rows-[minmax(0,1fr)] ${
+							className={`cursor-pointer group animate-scale-in h-full grid-rows-[minmax(0,1fr)] ${
 								animationResult ? 'pointer-events-none' : ''
 							}`}
 							onClick={animationResult ? undefined : onFlip}
@@ -884,7 +885,7 @@ export default function CardReviewView({
 					</div>
 
 					{awaitingAudio && (
-						<div className="-mt-3 mb-3 compact:mt-2 compact:mb-0 flex justify-center">
+						<div className="mt-2 flex justify-center">
 							<button
 								onClick={commitPendingReview}
 								className="inline-flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 dark:text-slate-300 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
@@ -901,13 +902,10 @@ export default function CardReviewView({
 				</div>
 
 				{/* Review buttons */}
-				<div className="space-y-6 compact:space-y-3 compact:shrink-0 short:w-80 short:flex short:flex-col short:justify-end">
+				<div className="space-y-3 sm:space-y-4 compact:space-y-3 shrink-0 short:w-80 short:flex short:flex-col short:justify-end">
 					{hasBeenFlipped ? (
 						<div>
-							<h3 className="mb-3 text-center text-base font-medium text-gray-500 dark:text-slate-400 compact:hidden">
-								Grade this card
-							</h3>
-							<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 short:grid-cols-2 short:gap-2">
+							<div className="grid grid-cols-4 gap-2 sm:gap-4 compact:gap-2">
 								{GRADES.map((grade) => (
 									<button
 										key={grade.result}
@@ -924,16 +922,16 @@ export default function CardReviewView({
 										}}
 										disabled={!!animationResult}
 										title={`${grade.label} — next review in ${prettyPrintInterval(previewIntervals[grade.result])}`}
-										className={`relative px-6 py-3 sm:py-4 compact:h-16 compact:px-2 compact:py-0 ${grade.button} text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed ${
+										className={`relative h-16 sm:h-20 compact:h-16 px-1 sm:px-4 compact:px-1 ${grade.button} text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed ${
 											selectedReview === grade.result
 												? `ring-4 ${grade.selected} scale-105 shadow-2xl`
 												: 'disabled:opacity-50'
 										}`}
 									>
-										<span className="absolute top-1.5 right-2 hidden pointer-fine:inline-flex items-center justify-center min-w-5 h-5 px-1 rounded bg-white/20 text-[11px] font-semibold leading-none">
+										<span className="absolute top-1.5 right-2 hidden pointer-fine:inline-flex compact:hidden items-center justify-center min-w-5 h-5 px-1 rounded bg-white/20 text-[11px] font-semibold leading-none">
 											{grade.hint}
 										</span>
-										<div className="text-lg compact:text-base font-semibold leading-tight">
+										<div className="text-base sm:text-lg compact:text-base font-semibold leading-tight">
 											{grade.label}
 										</div>
 										<div className="text-sm opacity-90 tabular-nums">
@@ -949,7 +947,7 @@ export default function CardReviewView({
 						<div className="text-center">
 							<button
 								onClick={onFlip}
-								className="inline-flex items-center justify-center gap-3 compact:w-full compact:h-[8.75rem] short:h-[8.5rem] px-8 py-4 bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+								className="inline-flex items-center justify-center gap-3 w-full h-16 sm:h-20 compact:h-16 px-8 bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
 							>
 								<RotateCcw className="h-6 w-6" />
 								Show Answer

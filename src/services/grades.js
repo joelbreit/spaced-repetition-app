@@ -7,10 +7,10 @@
 export const RESULTS = ['forgot', 'sooner', 'right', 'later'];
 
 export const RESULT_LABELS = {
-	forgot: 'Unfamiliar',
-	sooner: 'Too Difficult',
+	forgot: 'Bad',
+	sooner: 'Hard',
 	right: 'Effortful',
-	later: 'Too Easy',
+	later: 'Easy',
 };
 
 // Grades saved before the rename, mapped to their new names
