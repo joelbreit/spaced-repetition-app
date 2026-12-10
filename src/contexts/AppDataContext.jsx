@@ -55,7 +55,7 @@ const demoData = {
 				{
 					cardId: 'demo-2',
 					front: 'Why are there 4 result buttons?',
-					back: "Each button decides when you'll see the card next: start it over (Bad), shorten the interval (Hard), keep it (Effortful), or lengthen it (Easy). The time under each button shows when the card would come back.",
+					back: "Each button decides when you'll see the card next: start it over (Bad), shorten the interval (Missed), keep it (Effortful), or lengthen it (Easy). The time under each button shows when the card would come back.",
 					reviews: [],
 					whenDue: Date.now(),
 				},
@@ -68,8 +68,8 @@ const demoData = {
 				},
 				{
 					cardId: 'demo-4',
-					front: "What does 'Hard' mean?",
-					back: "Hard means you remembered, but it was harder than you'd like. It halves the review interval so you'll see the card sooner next time.",
+					front: "What does 'Missed' mean?",
+					back: "Missed means you got it wrong, but it isn't new to you: you'd have known it if you'd seen it sooner. It halves the review interval so you'll see the card sooner next time.",
 					reviews: [],
 					whenDue: Date.now(),
 				},

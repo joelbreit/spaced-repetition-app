@@ -931,7 +931,7 @@ export default function CardReviewView({
 										<span className="absolute top-1.5 right-2 hidden pointer-fine:inline-flex compact:hidden items-center justify-center min-w-5 h-5 px-1 rounded bg-white/20 text-[11px] font-semibold leading-none">
 											{grade.hint}
 										</span>
-										<div className="text-base sm:text-lg compact:text-base font-semibold leading-tight">
+										<div className="text-base sm:text-lg compact:text-base compact:max-[359px]:text-sm font-semibold leading-tight">
 											{grade.label}
 										</div>
 										<div className="text-sm opacity-90 tabular-nums">

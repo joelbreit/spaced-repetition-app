@@ -144,7 +144,7 @@ export default function CatchUpDialog({ initialDeckId = null, onClose }) {
 						</h2>
 						<p className="mt-1 text-sm text-gray-600 dark:text-slate-400">
 							Each overdue card is rescheduled as if you'd graded
-							it Hard: its interval is halved, and it's spread
+							it Missed: its interval is halved, and it's spread
 							over the coming days in your review queue's order
 							(most recently due first). No reviews are recorded,
 							so your history and stats stay as they are.

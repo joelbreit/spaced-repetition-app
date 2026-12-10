@@ -8,7 +8,7 @@ export const RESULTS = ['forgot', 'sooner', 'right', 'later'];
 
 export const RESULT_LABELS = {
 	forgot: 'Bad',
-	sooner: 'Hard',
+	sooner: 'Missed',
 	right: 'Effortful',
 	later: 'Easy',
 };
