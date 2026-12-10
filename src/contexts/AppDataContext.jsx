@@ -16,7 +16,6 @@ import {
 	loadReviewsFromAPI,
 	saveReviewsToAPI,
 } from '../services/apiStorage';
-import { migrateGrades } from '../services/grades';
 import { migrateReschedules } from '../services/catchUp';
 import {
 	attachReviews,
@@ -228,16 +227,12 @@ export function AppDataProvider({ children }) {
 				// review log existed still has them nested in data.json; the
 				// last-saved snapshots below record only what's stored where
 				// it now belongs, so the next auto-save moves those reviews
-				// into the log and saves data.json without them. Grades saved
-				// under the old Again/Hard/Good/Easy names are renamed here and
-				// written back the same way. Cards saved before notes existed
+				// into the log and saves data.json without them. Cards saved before notes existed
 				// get notes here (resolveNotes) and are saved that way next.
 				// Catch-ups saved as a `card.reschedule` chain become review-log
 				// entries the same way.
 				setAppData(
-					migrateReschedules(
-						migrateGrades(attachReviews(loadedData, logReviews))
-					)
+					migrateReschedules(attachReviews(loadedData, logReviews))
 				);
 				savedReviewsRef.current = new Map(
 					logReviews.map((review) => [

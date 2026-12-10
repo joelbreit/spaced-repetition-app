@@ -1,15 +1,15 @@
 import { X, Keyboard } from 'lucide-react';
-import { RESULT_LABELS } from '../../services/grades';
+import { EASE, EASE_LABELS } from '../../services/grades';
 
 const SHORTCUT_GROUPS = [
 	{
 		title: 'Reviewing',
 		shortcuts: [
 			{ keys: ['Enter'], description: 'Flip card' },
-			{ keys: ['←', '1'], description: RESULT_LABELS.forgot },
-			{ keys: ['↓', '2'], description: RESULT_LABELS.sooner },
-			{ keys: ['→', '3'], description: RESULT_LABELS.right },
-			{ keys: ['↑', '4'], description: RESULT_LABELS.later },
+			{ keys: ['←', '1'], description: EASE_LABELS[EASE.BAD] },
+			{ keys: ['↓', '2'], description: EASE_LABELS[EASE.MISSED] },
+			{ keys: ['→', '3'], description: EASE_LABELS[EASE.EFFORTFUL] },
+			{ keys: ['↑', '4'], description: EASE_LABELS[EASE.EASY] },
 			{ keys: ['Z'], description: 'Undo last review' },
 		],
 	},

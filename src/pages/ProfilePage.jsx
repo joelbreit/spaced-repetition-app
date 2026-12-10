@@ -19,6 +19,7 @@ import CatchUpDialog from '../components/Profile/CatchUpDialog';
 import { findUndoableCatchUp, undoCatchUp } from '../services/catchUp';
 import HardestCards from '../components/Profile/HardestCards';
 import { computeStudyStats } from '../services/statsCalculations';
+import { hasInvalidGrades } from '../services/grades';
 import {
 	Download,
 	Upload,
@@ -103,6 +104,12 @@ function ProfilePage() {
 				const imported = JSON.parse(event.target.result);
 				if (!imported.decks || !Array.isArray(imported.decks)) {
 					showError('Invalid file format');
+					return;
+				}
+				if (hasInvalidGrades(imported)) {
+					showError(
+						'This backup is from before grades were stored as numbers, so it can’t be imported'
+					);
 					return;
 				}
 

@@ -1,4 +1,4 @@
-import { normalizeResult } from './grades';
+import { EASE } from './grades';
 
 // 10 seconds
 export const MIN_INTERVAL = 10 * 1000;
@@ -10,7 +10,7 @@ export const MIN_INTERVAL = 10 * 1000;
 // review history (which lives in a separate review log, see docs/Data.md):
 //   interval      ms, set by the last review
 //   reps          how many times it's been reviewed
-//   lapses        how many of those were graded Unfamiliar (`forgot`)
+//   lapses        how many of those were graded Bad
 //   lastReviewed  timestamp of the last review
 // New cards may have none of these. The fallbacks below read `reviews` for
 // cards saved before these fields existed.
@@ -77,8 +77,7 @@ export function deriveSchedulingState(card) {
 		...card,
 		interval: intervalFromReviews(card),
 		reps: reviews.length,
-		lapses: reviews.filter((r) => normalizeResult(r.result) === 'forgot')
-			.length,
+		lapses: reviews.filter((r) => r.ease === EASE.BAD).length,
 		lastReviewed: reviews[reviews.length - 1].timestamp,
 	};
 }
@@ -122,9 +121,9 @@ export function formatIntervalShort(interval) {
 	return `${oneDecimal(days / 365)}y`;
 }
 
-export function calculateNextInterval(result, card, timestamp = Date.now()) {
+export function calculateNextInterval(ease, card, timestamp = Date.now()) {
 	// Always go to minimum interval
-	if (result === 'forgot') {
+	if (ease === EASE.BAD) {
 		return MIN_INTERVAL;
 	}
 
@@ -136,7 +135,7 @@ export function calculateNextInterval(result, card, timestamp = Date.now()) {
 	const previousInterval = getInterval(card);
 
 	// 0.5x MIN(last interval, time since last review)
-	if (result === 'sooner') {
+	if (ease === EASE.MISSED) {
 		return Math.max(
 			Math.min(previousInterval, timeSinceLastReview) * 0.5,
 			MIN_INTERVAL
@@ -144,12 +143,12 @@ export function calculateNextInterval(result, card, timestamp = Date.now()) {
 	}
 
 	// 1x last interval
-	if (result === 'right') {
+	if (ease === EASE.EFFORTFUL) {
 		return Math.max(previousInterval, MIN_INTERVAL);
 	}
 
 	// 2x MAX(last interval, time since last review)
-	if (result === 'later') {
+	if (ease === EASE.EASY) {
 		if (timeSinceLastReview < previousInterval) {
 			// prevent exploding due date for early reviews
 			// interval + 2x time since last review
@@ -169,16 +168,16 @@ export function calculateNextInterval(result, card, timestamp = Date.now()) {
 // scheduling state and next due date set. Shared by recording a review and previewing its stats.
 export function applyReview(
 	card,
-	result,
+	ease,
 	timestamp = Date.now(),
 	reviewDuration = 0
 ) {
-	const interval = calculateNextInterval(result, card, timestamp);
+	const interval = calculateNextInterval(ease, card, timestamp);
 	const review = {
 		reviewId: `${timestamp}-${Math.random().toString(36).slice(2, 11)}`,
 		timestamp,
 		interval,
-		result,
+		ease,
 		reviewDuration,
 	};
 	return {
@@ -187,7 +186,7 @@ export function applyReview(
 		whenDue: timestamp + interval,
 		interval,
 		reps: getReps(card) + 1,
-		lapses: (card.lapses ?? 0) + (result === 'forgot' ? 1 : 0),
+		lapses: (card.lapses ?? 0) + (ease === EASE.BAD ? 1 : 0),
 		lastReviewed: timestamp,
 	};
 }
@@ -212,11 +211,11 @@ export function getInterval(card) {
 
 // How well each grade shows a card was remembered, from 0 to 1. Used for
 // card mastery and the profile page's recall score.
-export const RESULT_SCORES = {
-	forgot: 0.0,
-	sooner: 0.25,
-	right: 0.75,
-	later: 1.0,
+export const EASE_SCORES = {
+	[EASE.BAD]: 0.0,
+	[EASE.MISSED]: 0.25,
+	[EASE.EFFORTFUL]: 0.75,
+	[EASE.EASY]: 1.0,
 };
 
 export function calculateLearningStrength(card) {
@@ -231,7 +230,7 @@ export function calculateLearningStrength(card) {
 
 	recentReviews.forEach((review, index) => {
 		const weight = weights[recentReviews.length - 1 - index] || 0.25;
-		weightedSum += RESULT_SCORES[review.result] * weight;
+		weightedSum += EASE_SCORES[review.ease] * weight;
 		totalWeight += weight;
 	});
 

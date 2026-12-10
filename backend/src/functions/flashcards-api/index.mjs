@@ -140,6 +140,15 @@ const isValidReview = (review) =>
 	typeof review.reviewId === 'string' &&
 	Number.isFinite(review.timestamp);
 
+// A review's grade is its `ease`: -1 Bad, 1 Missed, 2 Effortful, 4 Easy (see
+// src/services/grades.js). Catch-up reschedule entries have no grade. An
+// app saved before grades were numbers sends a string `result` instead, and
+// is turned away so it can't write old-format grades.
+const EASES = [-1, 1, 2, 4];
+const isValidAddedReview = (review) =>
+	isValidReview(review) &&
+	(review.type === 'reschedule' || EASES.includes(review.ease));
+
 // Lambda caps response payloads at 6 MB (after the body is escaped into the
 // proxy envelope). Large datasets blew past that and API Gateway returned
 // 500. Gzip the body - JSON compresses ~5-10x and browsers decode it
@@ -373,14 +382,14 @@ export const handler = async (event) => {
 				if (
 					!Array.isArray(add) ||
 					!Array.isArray(remove) ||
-					!add.every(isValidReview) ||
+					!add.every(isValidAddedReview) ||
 					!remove.every(isValidReview)
 				) {
 					return {
 						statusCode: 400,
 						headers,
 						body: JSON.stringify({
-							error: 'Each review needs cardId, reviewId and timestamp',
+							error: 'Each review needs cardId, reviewId and timestamp, and an ease of -1, 1, 2 or 4 (reload the app if it is out of date)',
 						}),
 					};
 				}

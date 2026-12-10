@@ -12,10 +12,10 @@ import {
 } from 'recharts';
 import { Brain } from 'lucide-react';
 import StatsCard, { ChartTooltip, EmptyState } from './StatsCard';
-import { useChartColors, RESULT_LABELS } from './chartTheme';
-import { RESULT_SCORES } from '../../services/cardCalculations';
+import { useChartColors } from './chartTheme';
+import { EASE_SCORES } from '../../services/cardCalculations';
+import { EASES, EASE_LABELS } from '../../services/grades';
 import {
-	RESULTS,
 	formatPercent,
 	formatShortDate,
 } from '../../services/statsCalculations';
@@ -26,16 +26,15 @@ const MIN_BUCKET_SAMPLE = 20;
 const percentTick = (value) => `${Math.round(value * 100)}%`;
 
 const formatScoreScale = () =>
-	RESULTS.map(
-		(result) =>
-			`${RESULT_LABELS[result]} ${Math.round(RESULT_SCORES[result] * 100)}%`
+	EASES.map(
+		(ease) => `${EASE_LABELS[ease]} ${Math.round(EASE_SCORES[ease] * 100)}%`
 	).join(', ');
 
 /**
  * RetentionStats Component
  *
  * How well cards are remembered when they come back, scored by grade
- * (Unfamiliar 0% up to Too Easy 100%), by time since the previous review and by week.
+ * (Bad 0% up to Easy 100%), by time since the previous review and by week.
  */
 export default function RetentionStats({ stats }) {
 	const colors = useChartColors();

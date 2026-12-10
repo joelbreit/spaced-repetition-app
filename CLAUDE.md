@@ -89,13 +89,13 @@ UUIDs via `crypto.randomUUID()`. Timestamps in milliseconds (Unix epoch).
 
 ## Spaced Repetition Algorithm
 
-Review results affect next interval:
+Each review stores its grade as a number, `ease` (constants `EASE` in `src/services/grades.js`), which sets the next interval:
 
-- **Unfamiliar** (`forgot`): Reset to minimum (10 seconds)
-- **Too Difficult** (`sooner`): 0.5x previous interval
-- **Effortful** (`right`): 1x previous interval
-- **Too Easy** (`later`): 2x previous interval
+- **Bad** (`-1`): Reset to minimum (10 seconds)
+- **Missed** (`1`): 0.5x previous interval
+- **Effortful** (`2`): 1x previous interval
+- **Easy** (`4`): 2x previous interval
 
-Saved as `result: 'forgot' | 'sooner' | 'right' | 'later'`; the button labels come from `RESULT_LABELS` in `src/services/grades.js` and can change without migrating data. Don't reuse Anki's Again/Hard/Good/Easy names: the meanings differ. Grades saved before the rename as `again`/`hard`/`good`/`easy` are renamed when data loads (`src/services/grades.js`).
+The numbers follow Anki's review log (Again 1, Hard 2, Good 3, Easy 4) where the grades line up; Bad has no Anki counterpart and 3 is unused. Labels come from `EASE_LABELS` and can change without migrating data. Data with any other grade (such as an old string `result`) isn't imported, and the API rejects it.
 
 Review priority: Overdue → New (random) → Future (soonest first)

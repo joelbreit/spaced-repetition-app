@@ -44,7 +44,7 @@ const formatDay = (date) =>
 /**
  * CatchUpDialog Component
  *
- * Reschedules overdue cards as if each were graded Too Difficult once, spread over
+ * Reschedules overdue cards as if each were graded Missed once, spread over
  * the coming days under a daily limit, with a preview before confirming.
  * `initialDeckId` is null for all active decks.
  */

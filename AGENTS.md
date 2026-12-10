@@ -107,14 +107,14 @@ note (`src/services/notes.js`).
 
 ## Spaced Repetition Algorithm
 
-Review results affect the next due date:
+Each review stores its grade as a number, `ease` (`src/services/grades.js`), which sets the next due date:
 
-- **Unfamiliar** (`forgot`): Reset to minimum interval (10 seconds)
-- **Too Difficult** (`sooner`): Halve the previous interval
-- **Effortful** (`right`): Keep the same interval
-- **Too Easy** (`later`): Double the interval
+- **Bad** (`-1`): Reset to minimum interval (10 seconds)
+- **Missed** (`1`): Halve the previous interval
+- **Effortful** (`2`): Keep the same interval
+- **Easy** (`4`): Double the interval
 
-These were once Anki's Again/Hard/Good/Easy; they were renamed because this app treats them as scheduling decisions, not Anki's recall levels. Grades saved before the rename as `again`/`hard`/`good`/`easy` are renamed when data loads (`src/services/grades.js`).
+The numbers follow Anki's review log (Again 1, Hard 2, Good 3, Easy 4) where the grades line up; Bad has no Anki counterpart and 3 is unused.
 
 Card priority during review:
 

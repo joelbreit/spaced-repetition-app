@@ -23,6 +23,7 @@ import {
 import { calculateStreakStats } from '../services/streak';
 import { getFlipDuration } from '../services/reviewSettings';
 import { shuffleSpreadingPartners } from '../services/reviewOrder';
+import { EASE } from '../services/grades';
 
 function OverviewPage() {
 	const { user, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -211,11 +212,7 @@ function OverviewPage() {
 		setCurrentView('review');
 	};
 
-	const recordReview = (
-		result,
-		timestamp = Date.now(),
-		reviewDuration = 0
-	) => {
+	const recordReview = (ease, timestamp = Date.now(), reviewDuration = 0) => {
 		if (!currentDeckForReview) return;
 
 		const card = currentDeckForReview.cards[currentCardIndex];
@@ -226,7 +223,7 @@ function OverviewPage() {
 
 		setSessionReviews((prev) => [
 			...prev,
-			{ cardId: card.cardId, result, timestamp, reviewDuration },
+			{ cardId: card.cardId, ease, timestamp, reviewDuration },
 		]);
 		setUndoStack((prev) => [
 			...prev,
@@ -238,12 +235,7 @@ function OverviewPage() {
 			},
 		]);
 
-		const updatedCard = applyReview(
-			card,
-			result,
-			timestamp,
-			reviewDuration
-		);
+		const updatedCard = applyReview(card, ease, timestamp, reviewDuration);
 
 		// Only write the scheduling fields: the session copy of the card can be
 		// stale (e.g. its partner was edited mid-session), and writing it back
@@ -466,12 +458,12 @@ function OverviewPage() {
 		}
 	};
 
-	// Cards whose most recent grade this session was Unfamiliar or Too Difficult
+	// Cards whose most recent grade this session was Bad or Missed
 	const missedCardIds = useMemo(() => {
-		const latestResult = new Map();
-		sessionReviews.forEach((r) => latestResult.set(r.cardId, r.result));
-		return [...latestResult]
-			.filter(([, result]) => result === 'forgot' || result === 'sooner')
+		const latestEase = new Map();
+		sessionReviews.forEach((r) => latestEase.set(r.cardId, r.ease));
+		return [...latestEase]
+			.filter(([, ease]) => ease === EASE.BAD || ease === EASE.MISSED)
 			.map(([cardId]) => cardId);
 	}, [sessionReviews]);
 

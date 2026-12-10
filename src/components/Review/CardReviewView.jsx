@@ -36,7 +36,7 @@ import {
 import { useAppData } from '../../contexts/AppDataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { readAloudAPI } from '../../services/apiStorage';
-import { RESULT_LABELS } from '../../services/grades';
+import { EASE, EASE_LABELS } from '../../services/grades';
 import {
 	FLIP_DURATIONS,
 	loadReviewSettings,
@@ -45,29 +45,29 @@ import {
 
 const GRADES = [
 	{
-		result: 'forgot',
-		label: RESULT_LABELS.forgot,
+		ease: EASE.BAD,
+		label: EASE_LABELS[EASE.BAD],
 		hint: '←',
 		button: 'bg-red-500 hover:bg-red-600 focus:ring-red-500',
 		selected: 'ring-red-300 dark:ring-red-400',
 	},
 	{
-		result: 'sooner',
-		label: RESULT_LABELS.sooner,
+		ease: EASE.MISSED,
+		label: EASE_LABELS[EASE.MISSED],
 		hint: '↓',
 		button: 'bg-orange-500 hover:bg-orange-600 focus:ring-orange-500',
 		selected: 'ring-orange-300 dark:ring-orange-400',
 	},
 	{
-		result: 'right',
-		label: RESULT_LABELS.right,
+		ease: EASE.EFFORTFUL,
+		label: EASE_LABELS[EASE.EFFORTFUL],
 		hint: '→',
 		button: 'bg-green-500 hover:bg-green-600 focus:ring-green-500',
 		selected: 'ring-green-300 dark:ring-green-400',
 	},
 	{
-		result: 'later',
-		label: RESULT_LABELS.later,
+		ease: EASE.EASY,
+		label: EASE_LABELS[EASE.EASY],
 		hint: '↑',
 		button: 'bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 focus:ring-teal-500',
 		selected: 'ring-teal-300 dark:ring-teal-400',
@@ -75,16 +75,16 @@ const GRADES = [
 ];
 
 const GRADE_LABELS = Object.fromEntries(
-	GRADES.map(({ result, label }) => [result, label])
+	GRADES.map(({ ease, label }) => [ease, label])
 );
 
 // Color + height double-encode each grade so similar hues (red/orange,
 // green/teal) stay distinguishable; the row reads like a tiny sparkline
 const GRADE_MARKS = {
-	forgot: 'h-1 bg-red-500',
-	sooner: 'h-2 bg-orange-500',
-	right: 'h-2.5 bg-green-500',
-	later: 'h-3 bg-teal-500',
+	[EASE.BAD]: 'h-1 bg-red-500',
+	[EASE.MISSED]: 'h-2 bg-orange-500',
+	[EASE.EFFORTFUL]: 'h-2.5 bg-green-500',
+	[EASE.EASY]: 'h-3 bg-teal-500',
 };
 
 const RECENT_GRADE_COUNT = 5;
@@ -93,16 +93,18 @@ const RECENT_GRADE_COUNT = 5;
 // grade taps this soon after the answer shows (a double tap)
 const GRADE_TAP_GUARD_MS = 400;
 
-// Arrow keys (existing muscle memory) plus 1-4 (the Anki convention)
+// Arrow keys (existing muscle memory) plus 1-4 for the buttons left to
+// right (the Anki convention). The keys are button positions, not the
+// stored ease numbers.
 const GRADE_KEYS = {
-	ArrowLeft: 'forgot',
-	1: 'forgot',
-	ArrowDown: 'sooner',
-	2: 'sooner',
-	ArrowRight: 'right',
-	3: 'right',
-	ArrowUp: 'later',
-	4: 'later',
+	ArrowLeft: EASE.BAD,
+	1: EASE.BAD,
+	ArrowDown: EASE.MISSED,
+	2: EASE.MISSED,
+	ArrowRight: EASE.EFFORTFUL,
+	3: EASE.EFFORTFUL,
+	ArrowUp: EASE.EASY,
+	4: EASE.EASY,
 };
 
 // Skip link picks up the color of the section it moves on to
@@ -468,7 +470,7 @@ export default function CardReviewView({
 		setAwaitingAudio(false);
 		setGradedCard(null);
 
-		onReview(pending.result, pending.timestamp, pending.reviewDuration);
+		onReview(pending.ease, pending.timestamp, pending.reviewDuration);
 
 		setTimeout(() => {
 			setAnimationResult(null);
@@ -478,7 +480,7 @@ export default function CardReviewView({
 
 	// Handle review button click - trigger animation then record
 	const handleReview = useCallback(
-		(result) => {
+		(ease) => {
 			if (!currentCard) return;
 
 			const timestamp = Date.now();
@@ -487,11 +489,11 @@ export default function CardReviewView({
 				? timestamp - reviewStartTimeRef.current
 				: 0;
 
-			setAnimationResult(result);
-			setSelectedReview(result);
-			pendingReviewRef.current = { result, timestamp, reviewDuration };
+			setAnimationResult(ease);
+			setSelectedReview(ease);
+			pendingReviewRef.current = { ease, timestamp, reviewDuration };
 			setGradedCard(
-				applyReview(currentCard, result, timestamp, reviewDuration)
+				applyReview(currentCard, ease, timestamp, reviewDuration)
 			);
 
 			setTimeout(() => {
@@ -615,10 +617,10 @@ export default function CardReviewView({
 			}
 
 			// Grades only count once the answer has been seen
-			const result = GRADE_KEYS[event.key];
-			if (result && hasBeenFlipped) {
+			const ease = GRADE_KEYS[event.key];
+			if (ease !== undefined && hasBeenFlipped) {
 				event.preventDefault();
-				handleReview(result);
+				handleReview(ease);
 			}
 		};
 
@@ -654,10 +656,13 @@ export default function CardReviewView({
 		if (!animationResult) return null;
 
 		const colors = {
-			forgot: 'bg-red-500/20 dark:bg-red-500/30 border-red-500/50',
-			sooner: 'bg-orange-500/20 dark:bg-orange-500/30 border-orange-500/50',
-			right: 'bg-green-500/20 dark:bg-green-500/30 border-green-500/50',
-			later: 'bg-teal-500/20 dark:bg-teal-500/30 border-teal-500/50',
+			[EASE.BAD]: 'bg-red-500/20 dark:bg-red-500/30 border-red-500/50',
+			[EASE.MISSED]:
+				'bg-orange-500/20 dark:bg-orange-500/30 border-orange-500/50',
+			[EASE.EFFORTFUL]:
+				'bg-green-500/20 dark:bg-green-500/30 border-green-500/50',
+			[EASE.EASY]:
+				'bg-teal-500/20 dark:bg-teal-500/30 border-teal-500/50',
 		};
 		return colors[animationResult] || null;
 	};
@@ -728,9 +733,9 @@ export default function CardReviewView({
 
 	// What each grade would schedule, shown on the buttons before choosing
 	const previewIntervals = Object.fromEntries(
-		GRADES.map(({ result }) => [
-			result,
-			calculateNextInterval(result, currentCard),
+		GRADES.map(({ ease }) => [
+			ease,
+			calculateNextInterval(ease, currentCard),
 		])
 	);
 
@@ -740,13 +745,13 @@ export default function CardReviewView({
 		<span
 			className="flex h-3 items-end gap-0.5"
 			title={`Last ${recentReviews.length === 1 ? 'grade' : `${recentReviews.length} grades`}: ${recentReviews
-				.map((r) => GRADE_LABELS[r.result] || r.result)
+				.map((r) => GRADE_LABELS[r.ease] ?? r.ease)
 				.join(', ')}`}
 		>
 			{recentReviews.map((r, i) => (
 				<span
 					key={r.reviewId || i}
-					className={`w-1 rounded-full ${GRADE_MARKS[r.result] || 'h-1 bg-gray-400'}`}
+					className={`w-1 rounded-full ${GRADE_MARKS[r.ease] || 'h-1 bg-gray-400'}`}
 				/>
 			))}
 		</span>
@@ -908,7 +913,7 @@ export default function CardReviewView({
 							<div className="grid grid-cols-4 gap-2 sm:gap-4 compact:gap-2">
 								{GRADES.map((grade) => (
 									<button
-										key={grade.result}
+										key={grade.ease}
 										onClick={() => {
 											// A quick second tap on Show Answer
 											// lands where the grades appear
@@ -918,12 +923,12 @@ export default function CardReviewView({
 												GRADE_TAP_GUARD_MS
 											)
 												return;
-											handleReview(grade.result);
+											handleReview(grade.ease);
 										}}
 										disabled={!!animationResult}
-										title={`${grade.label} — next review in ${prettyPrintInterval(previewIntervals[grade.result])}`}
+										title={`${grade.label} — next review in ${prettyPrintInterval(previewIntervals[grade.ease])}`}
 										className={`relative h-16 sm:h-20 compact:h-16 px-1 sm:px-4 compact:px-1 ${grade.button} text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed ${
-											selectedReview === grade.result
+											selectedReview === grade.ease
 												? `ring-4 ${grade.selected} scale-105 shadow-2xl`
 												: 'disabled:opacity-50'
 										}`}
@@ -936,7 +941,7 @@ export default function CardReviewView({
 										</div>
 										<div className="text-sm opacity-90 tabular-nums">
 											{formatIntervalShort(
-												previewIntervals[grade.result]
+												previewIntervals[grade.ease]
 											)}
 										</div>
 									</button>

@@ -7,7 +7,7 @@ import {
 import { DAY, startOfDay } from './statsCalculations';
 import { RESCHEDULE } from './reviewLog';
 
-// Catch-up: reschedule overdue cards as if each were graded Too Difficult once (half
+// Catch-up: reschedule overdue cards as if each were graded Missed once (half
 // its interval), spread over the coming days so no day gets more than a daily
 // limit. No reviews are recorded, so review history and every stat built on
 // it stay true. Each rescheduled card gets the new `whenDue` and `interval`,

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Clock } from 'lucide-react';
 import StatsCard from './StatsCard';
-import { RESULT_LABELS, RESULT_SWATCH_CLASSES } from './chartTheme';
+import { EASE_SWATCH_CLASSES } from './chartTheme';
+import { EASE_LABELS } from '../../services/grades';
 
 // Sunday first, matching Date.getDay() and the activity heatmap
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -51,7 +52,7 @@ export default function StudyHabits({ stats }) {
 	const favoriteDay = reviewsByWeekday.indexOf(Math.max(...reviewsByWeekday));
 	const favoriteHour = reviewsByHour.indexOf(Math.max(...reviewsByHour));
 
-	const timed = habits.medianDurationByResult.filter((r) => r.count > 0);
+	const timed = habits.medianDurationByEase.filter((r) => r.count > 0);
 	const slowest = Math.max(...timed.map((r) => r.median), 1);
 
 	return (
@@ -145,10 +146,10 @@ export default function StudyHabits({ stats }) {
 					) : (
 						<ul className="space-y-3">
 							{timed.map((r) => (
-								<li key={r.result}>
+								<li key={r.ease}>
 									<div className="flex items-center justify-between text-sm mb-1">
 										<span className="text-gray-700 dark:text-slate-300">
-											{RESULT_LABELS[r.result]}
+											{EASE_LABELS[r.ease]}
 										</span>
 										<span className="font-semibold text-gray-900 dark:text-slate-100 tabular-nums">
 											{formatSeconds(r.median)}
@@ -156,7 +157,7 @@ export default function StudyHabits({ stats }) {
 									</div>
 									<div className="h-2 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
 										<div
-											className={`h-full rounded-full ${RESULT_SWATCH_CLASSES[r.result]}`}
+											className={`h-full rounded-full ${EASE_SWATCH_CLASSES[r.ease]}`}
 											style={{
 												width: `${(r.median / slowest) * 100}%`,
 											}}

@@ -9,7 +9,7 @@ import {
 import { useAppData } from '../../contexts/AppDataContext';
 import { useNotification } from '../../hooks/useNotification';
 import { repairCreatedAtValues } from '../../services/repairCreatedAt';
-import { RESULT_LABELS } from '../../services/grades';
+import { EASE, EASES, EASE_LABELS } from '../../services/grades';
 
 export default function AdditionalStats({ appData }) {
 	const { setAppData } = useAppData();
@@ -144,25 +144,16 @@ export default function AdditionalStats({ appData }) {
 					}
 				};
 
-				// Calculate review result distribution
-				const resultCounts = {
-					forgot: 0,
-					sooner: 0,
-					right: 0,
-					later: 0,
-				};
+				// Calculate review grade distribution
+				const easeCounts = Object.fromEntries(
+					EASES.map((ease) => [ease, 0])
+				);
 
 				allCards.forEach((card) => {
 					if (card.reviews && Array.isArray(card.reviews)) {
 						card.reviews.forEach((review) => {
-							if (
-								review.result &&
-								(review.result === 'forgot' ||
-									review.result === 'sooner' ||
-									review.result === 'right' ||
-									review.result === 'later')
-							) {
-								resultCounts[review.result]++;
+							if (review.ease in easeCounts) {
+								easeCounts[review.ease]++;
 							}
 						});
 					}
@@ -187,8 +178,9 @@ export default function AdditionalStats({ appData }) {
 				const averageReviewsPerCard =
 					totalCards > 0 ? (totalReviews / totalCards).toFixed(2) : 0;
 
-				// Calculate review success rate (right + later / total)
-				const successCount = resultCounts.right + resultCounts.later;
+				// Calculate review success rate (Effortful + Easy / total)
+				const successCount =
+					easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.EASY];
 				const successRate =
 					totalReviews > 0
 						? ((successCount / totalReviews) * 100).toFixed(1)
@@ -256,7 +248,7 @@ export default function AdditionalStats({ appData }) {
 					formattedAverageDuration: formatDuration(
 						averageReviewDuration
 					),
-					resultCounts,
+					easeCounts,
 					totalStudyTime,
 					formattedTotalStudyTime: formatTime(totalStudyTime),
 					averageReviewsPerCard,
@@ -455,34 +447,42 @@ export default function AdditionalStats({ appData }) {
 							<div className="space-y-2">
 								<div className="flex items-center justify-between">
 									<span className="text-xs text-gray-600 dark:text-slate-400">
-										{RESULT_LABELS.forgot}
+										{EASE_LABELS[EASE.BAD]}
 									</span>
 									<span className="text-sm font-semibold text-red-600 dark:text-red-400">
-										{stats.resultCounts.forgot.toLocaleString()}
+										{stats.easeCounts[
+											EASE.BAD
+										].toLocaleString()}
 									</span>
 								</div>
 								<div className="flex items-center justify-between">
 									<span className="text-xs text-gray-600 dark:text-slate-400">
-										{RESULT_LABELS.sooner}
+										{EASE_LABELS[EASE.MISSED]}
 									</span>
 									<span className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-										{stats.resultCounts.sooner.toLocaleString()}
+										{stats.easeCounts[
+											EASE.MISSED
+										].toLocaleString()}
 									</span>
 								</div>
 								<div className="flex items-center justify-between">
 									<span className="text-xs text-gray-600 dark:text-slate-400">
-										{RESULT_LABELS.right}
+										{EASE_LABELS[EASE.EFFORTFUL]}
 									</span>
 									<span className="text-sm font-semibold text-green-600 dark:text-green-400">
-										{stats.resultCounts.right.toLocaleString()}
+										{stats.easeCounts[
+											EASE.EFFORTFUL
+										].toLocaleString()}
 									</span>
 								</div>
 								<div className="flex items-center justify-between">
 									<span className="text-xs text-gray-600 dark:text-slate-400">
-										{RESULT_LABELS.later}
+										{EASE_LABELS[EASE.EASY]}
 									</span>
 									<span className="text-sm font-semibold text-teal-600 dark:text-teal-400">
-										{stats.resultCounts.later.toLocaleString()}
+										{stats.easeCounts[
+											EASE.EASY
+										].toLocaleString()}
 									</span>
 								</div>
 							</div>

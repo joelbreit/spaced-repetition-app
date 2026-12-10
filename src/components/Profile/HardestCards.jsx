@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { Flame, ChevronRight } from 'lucide-react';
 import StatsCard, { EmptyState } from './StatsCard';
-import { RESULT_LABELS, RESULT_SWATCH_CLASSES } from './chartTheme';
+import { EASE_SWATCH_CLASSES } from './chartTheme';
+import { EASE, EASE_LABELS } from '../../services/grades';
 import { getContainerColor } from '../../config/containerColors';
 
 /**
  * HardestCards Component
  *
- * The cards marked Unfamiliar or Too Difficult most often, linking to their decks.
+ * The cards marked Bad or Missed most often, linking to their decks.
  */
 export default function HardestCards({ stats }) {
 	const cards = stats.hardestCards;
@@ -16,14 +17,14 @@ export default function HardestCards({ stats }) {
 		<StatsCard title="Hardest Cards" icon={Flame}>
 			{cards.length === 0 ? (
 				<EmptyState>
-					No cards marked {RESULT_LABELS.forgot} or{' '}
-					{RESULT_LABELS.sooner} yet. Nice work!
+					No cards marked {EASE_LABELS[EASE.BAD]} or{' '}
+					{EASE_LABELS[EASE.MISSED]} yet. Nice work!
 				</EmptyState>
 			) : (
 				<>
 					<p className="text-sm text-gray-600 dark:text-slate-400 mb-4">
-						The cards you've marked {RESULT_LABELS.forgot} or{' '}
-						{RESULT_LABELS.sooner} most often.
+						The cards you've marked {EASE_LABELS[EASE.BAD]} or{' '}
+						{EASE_LABELS[EASE.MISSED]} most often.
 					</p>
 					<ol className="divide-y divide-gray-100 dark:divide-slate-700/60">
 						{cards.map((card, index) => (
@@ -55,15 +56,14 @@ export default function HardestCards({ stats }) {
 											</span>
 											<span
 												className={`w-2 h-2 rounded-sm shrink-0 ${
-													RESULT_SWATCH_CLASSES[
-														card.lastResult
+													EASE_SWATCH_CLASSES[
+														card.lastEase
 													] || ''
 												}`}
 											/>
 											<span className="shrink-0">
-												{RESULT_LABELS[
-													card.lastResult
-												] || '–'}
+												{EASE_LABELS[card.lastEase] ||
+													'–'}
 											</span>
 										</div>
 									</div>
@@ -73,10 +73,10 @@ export default function HardestCards({ stats }) {
 											{card.reviewCount} reviews
 										</div>
 										<div className="text-xs text-gray-500 dark:text-slate-500 tabular-nums">
-											{card.forgotCount}{' '}
-											{RESULT_LABELS.forgot} ·{' '}
-											{card.soonerCount}{' '}
-											{RESULT_LABELS.sooner}
+											{card.badCount}{' '}
+											{EASE_LABELS[EASE.BAD]} ·{' '}
+											{card.missedCount}{' '}
+											{EASE_LABELS[EASE.MISSED]}
 										</div>
 									</div>
 									<ChevronRight className="h-4 w-4 text-gray-300 dark:text-slate-600 group-hover:text-gray-500 dark:group-hover:text-slate-400 shrink-0" />

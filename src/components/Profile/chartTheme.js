@@ -1,4 +1,5 @@
 import { useTheme } from '../../contexts/ThemeContext';
+import { EASE } from '../../services/grades';
 
 // Hex values for Recharts, which takes colors as SVG props rather than
 // Tailwind classes. Dark mode uses the lighter step of each hue.
@@ -9,10 +10,6 @@ const LIGHT = {
 	primary: '#14b8a6', // teal-500
 	secondary: '#06b6d4', // cyan-500
 	muted: 'rgb(209 213 219)', // gray-300
-	forgot: '#ef4444', // red-500
-	sooner: '#f97316', // orange-500
-	right: '#22c55e', // green-500
-	later: '#14b8a6', // teal-500
 	surface: '#ffffff',
 	ink: 'rgb(55 65 81)', // gray-700
 	// Card maturity: one hue, light to dark (matches CardMaturity)
@@ -30,10 +27,6 @@ const DARK = {
 	primary: '#2dd4bf', // teal-400
 	secondary: '#22d3ee', // cyan-400
 	muted: 'rgb(71 85 105)', // slate-600
-	forgot: '#f87171', // red-400
-	sooner: '#fb923c', // orange-400
-	right: '#4ade80', // green-400
-	later: '#2dd4bf', // teal-400
 	surface: '#1e293b', // slate-800
 	ink: 'rgb(226 232 240)', // slate-200
 	stageNew: 'rgb(71 85 105)', // slate-600
@@ -48,11 +41,9 @@ export function useChartColors() {
 	return isDark ? DARK : LIGHT;
 }
 
-export { RESULT_LABELS } from '../../services/grades';
-
-export const RESULT_SWATCH_CLASSES = {
-	forgot: 'bg-red-500 dark:bg-red-400',
-	sooner: 'bg-orange-500 dark:bg-orange-400',
-	right: 'bg-green-500 dark:bg-green-400',
-	later: 'bg-teal-500 dark:bg-teal-400',
+export const EASE_SWATCH_CLASSES = {
+	[EASE.BAD]: 'bg-red-500 dark:bg-red-400',
+	[EASE.MISSED]: 'bg-orange-500 dark:bg-orange-400',
+	[EASE.EFFORTFUL]: 'bg-green-500 dark:bg-green-400',
+	[EASE.EASY]: 'bg-teal-500 dark:bg-teal-400',
 };

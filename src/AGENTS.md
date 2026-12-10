@@ -119,7 +119,7 @@ Most sections take a `stats` prop computed once in `ProfilePage` by `computeStud
 | `ProgressChart.jsx`   | Cards created/studied and reviews over time, with range toggle |
 | `StudyHabits.jsx`     | Weekday × hour grid and answer time by grade                   |
 | `DeckBreakdown.jsx`   | Per-deck reviews, recall, overdue share; most neglected deck   |
-| `HardestCards.jsx`    | Cards marked Unfamiliar or Too Difficult most often            |
+| `HardestCards.jsx`    | Cards marked Bad or Missed most often                          |
 | `AdditionalStats.jsx` | On-demand totals plus a collapsed "Data health" section        |
 | `StatsCard.jsx`       | Shared card, tile, tooltip and toggle building blocks          |
 | `chartTheme.js`       | Recharts colors for light/dark and grade colors                |
@@ -270,7 +270,7 @@ undo) should copy all of `SCHEDULE_FIELDS` (`pickSchedule(card)`). Check
 whether a card is new with `isReviewed(card)`, not `card.reviews.length`.
 
 ```jsx
-const updatedCard = applyReview(card, 'right', Date.now(), timeSpentMs);
+const updatedCard = applyReview(card, EASE.EFFORTFUL, Date.now(), timeSpentMs);
 ```
 
 Auto-save sends the new review to the review log; no other step is needed.
@@ -304,7 +304,7 @@ Uses `@dnd-kit` for reordering:
 In review mode (`CardReviewView.jsx`):
 
 - `Space` / `Enter`: Flip card or select "Effortful"
-- `1-4`: Select Unfamiliar/Too Difficult/Effortful/Too Easy
+- `1-4`: Select Bad/Missed/Effortful/Easy (button positions, not the stored `ease` numbers)
 - `Arrow keys`: Navigate results
 
 ## Error Handling

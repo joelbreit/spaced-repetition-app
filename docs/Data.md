@@ -181,7 +181,7 @@ deck isn't synced: a card that moves or comes back is added at the end.
 					// v4 scheduling state, missing on new cards
 					"interval": 1234567890, // ms, set by the last review, or halved by a catch-up since (v8)
 					"reps": 3, // times reviewed
-					"lapses": 1, // times graded Unfamiliar (`forgot`)
+					"lapses": 1, // times graded Bad (ease -1)
 					"lastReviewed": 1234567890, // timestamp of the last review
 					"isFlagged": false,
 					"isStarred": false,
@@ -207,11 +207,11 @@ deck isn't synced: a card that moves or comes back is added at the end.
 			"timestamp": 1234567890,
 			"reviewDuration": 1234567890, // v3: ms spent reviewing the card, may be missing
 			"interval": 1234567890, // added later, may be missing
-			"result": "forgot" | "sooner" | "right" | "later" // older data may have "again" | "hard" | "good" | "easy", renamed on load
+			"ease": -1 | 1 | 2 | 4 // the grade: Bad, Missed, Effortful, Easy (src/services/grades.js)
 		},
 		{
 			// v8: a catch-up (src/services/catchUp.js) rescheduled the card as if
-			// graded Too Difficult, without a review. In memory these are on
+			// graded Missed, without a review. In memory these are on
 			// `card.reschedules`, not `card.reviews`, so review stats skip them.
 			"cardId": "unique-id",
 			"reviewId": "reschedule-1234567890", // from the catch-up's time
@@ -229,6 +229,14 @@ A card's newest reschedule entry is active until its next review
 (`getActiveReschedule()`). Undoing a catch-up puts back each active entry's
 `previousWhenDue` and `lastInterval` and removes the entry, so the log keeps
 only catch-ups that stand.
+
+## v9 (numeric grades)
+
+- [x] Reviews store their grade as `ease`: -1 Bad, 1 Missed, 2 Effortful,
+      4 Easy (numbered like Anki's review log), replacing the string `result`
+- Note: stored data was rewritten once by a script; nothing converts old
+  grades on load. Backups with string grades aren't imported, and
+  `POST /reviews` rejects reviews without a valid `ease`
 
 ## v8 (reschedules in the review log)
 

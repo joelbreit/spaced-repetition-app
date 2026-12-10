@@ -14,6 +14,7 @@ import CardPreview from './CardPreview';
 import PreviewToggle from './PreviewToggle';
 import { useShowPreview } from '../hooks/useShowPreview';
 import { clozeOrds } from '../services/cloze';
+import { EASE, EASE_LABELS } from '../services/grades';
 
 export default function CardEditView({
 	appData,
@@ -144,15 +145,19 @@ export default function CardEditView({
 		return `${minutes}m ${remainingSeconds}s`;
 	};
 
-	const getResultColor = (result) => {
+	const getEaseColor = (ease) => {
 		const colors = {
-			forgot: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
-			sooner: 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20',
-			right: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
-			later: 'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20',
+			[EASE.BAD]:
+				'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
+			[EASE.MISSED]:
+				'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20',
+			[EASE.EFFORTFUL]:
+				'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
+			[EASE.EASY]:
+				'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20',
 		};
 		return (
-			colors[result] ||
+			colors[ease] ||
 			'text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/20'
 		);
 	};
@@ -308,13 +313,15 @@ export default function CardEditView({
 																>
 																	<div className="flex items-start gap-3">
 																		<span
-																			className={`px-2.5 py-1 rounded-md text-xs font-semibold capitalize whitespace-nowrap ${getResultColor(
-																				review.result
+																			className={`px-2.5 py-1 rounded-md text-xs font-semibold capitalize whitespace-nowrap ${getEaseColor(
+																				review.ease
 																			)}`}
 																		>
-																			{
-																				review.result
-																			}
+																			{EASE_LABELS[
+																				review
+																					.ease
+																			] ??
+																				review.ease}
 																		</span>
 																		<div className="flex-1 min-w-0 space-y-1">
 																			<p className="text-sm font-medium text-gray-900 dark:text-slate-100">

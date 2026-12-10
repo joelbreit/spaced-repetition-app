@@ -151,7 +151,7 @@ export default function DueForecast({
 													[
 														'Overdue',
 														d.overdue.toLocaleString(),
-														colors.sooner,
+														colors.stageOverdue,
 													],
 													[
 														'Due today',
@@ -174,7 +174,7 @@ export default function DueForecast({
 							<Bar
 								dataKey="overdue"
 								stackId="due"
-								fill={colors.sooner}
+								fill={colors.stageOverdue}
 								name="Overdue"
 							/>
 						)}

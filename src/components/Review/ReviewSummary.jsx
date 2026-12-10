@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { RESULT_LABELS } from '../../services/grades';
+import { EASE, EASES, EASE_LABELS } from '../../services/grades';
 import {
 	calculateAverageMastery,
 	calculateReviewedCardsBurden,
@@ -116,12 +116,12 @@ export default function ReviewSummary({
 
 	// Calculate session statistics
 	const totalReviewed = sessionReviews.length;
-	const resultCounts = {
-		forgot: sessionReviews.filter((r) => r.result === 'forgot').length,
-		sooner: sessionReviews.filter((r) => r.result === 'sooner').length,
-		right: sessionReviews.filter((r) => r.result === 'right').length,
-		later: sessionReviews.filter((r) => r.result === 'later').length,
-	};
+	const easeCounts = Object.fromEntries(
+		EASES.map((ease) => [
+			ease,
+			sessionReviews.filter((r) => r.ease === ease).length,
+		])
+	);
 
 	// Calculate total review time
 	const totalReviewTime = sessionReviews.reduce(
@@ -177,7 +177,7 @@ export default function ReviewSummary({
 	const burdenChange = metricsAfter.totalBurden - metricsBefore.totalBurden;
 
 	const recallPercent = getPercentage(
-		resultCounts.right + resultCounts.later
+		easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.EASY]
 	);
 	const cardsWord = `card${totalReviewed !== 1 ? 's' : ''}`;
 	const timeText =
@@ -274,7 +274,7 @@ export default function ReviewSummary({
 						<button
 							onClick={onReviewMissed}
 							className="inline-flex items-center gap-2 px-6 py-4 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 text-red-700 dark:text-red-300 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-300"
-							title={`Go through the cards you marked ${RESULT_LABELS.forgot} or ${RESULT_LABELS.sooner}`}
+							title={`Go through the cards you marked ${EASE_LABELS[EASE.BAD]} or ${EASE_LABELS[EASE.MISSED]}`}
 						>
 							<RotateCcw className="h-5 w-5" />
 							Review missed ({missedCount})
@@ -368,42 +368,42 @@ export default function ReviewSummary({
 
 							{/* Visual bar */}
 							<div className="h-4 rounded-full overflow-hidden flex mb-4">
-								{resultCounts.forgot > 0 && (
+								{easeCounts[EASE.BAD] > 0 && (
 									<div
 										className="bg-red-500 transition-all duration-500"
 										style={{
 											width: `${getPercentage(
-												resultCounts.forgot
+												easeCounts[EASE.BAD]
 											)}%`,
 										}}
 									/>
 								)}
-								{resultCounts.sooner > 0 && (
+								{easeCounts[EASE.MISSED] > 0 && (
 									<div
 										className="bg-orange-500 transition-all duration-500"
 										style={{
 											width: `${getPercentage(
-												resultCounts.sooner
+												easeCounts[EASE.MISSED]
 											)}%`,
 										}}
 									/>
 								)}
-								{resultCounts.right > 0 && (
+								{easeCounts[EASE.EFFORTFUL] > 0 && (
 									<div
 										className="bg-green-500 transition-all duration-500"
 										style={{
 											width: `${getPercentage(
-												resultCounts.right
+												easeCounts[EASE.EFFORTFUL]
 											)}%`,
 										}}
 									/>
 								)}
-								{resultCounts.later > 0 && (
+								{easeCounts[EASE.EASY] > 0 && (
 									<div
 										className="bg-teal-500 transition-all duration-500"
 										style={{
 											width: `${getPercentage(
-												resultCounts.later
+												easeCounts[EASE.EASY]
 											)}%`,
 										}}
 									/>
@@ -416,56 +416,60 @@ export default function ReviewSummary({
 									<div className="flex items-center justify-center gap-1.5 mb-1">
 										<div className="w-3 h-3 rounded-full bg-red-500" />
 										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{RESULT_LABELS.forgot}
+											{EASE_LABELS[EASE.BAD]}
 										</span>
 									</div>
 									<div className="text-lg font-bold text-red-600 dark:text-red-400">
-										{resultCounts.forgot}
+										{easeCounts[EASE.BAD]}
 									</div>
 									<div className="text-xs text-gray-500">
-										{getPercentage(resultCounts.forgot)}%
+										{getPercentage(easeCounts[EASE.BAD])}%
 									</div>
 								</div>
 								<div className="text-center">
 									<div className="flex items-center justify-center gap-1.5 mb-1">
 										<div className="w-3 h-3 rounded-full bg-orange-500" />
 										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{RESULT_LABELS.sooner}
+											{EASE_LABELS[EASE.MISSED]}
 										</span>
 									</div>
 									<div className="text-lg font-bold text-orange-600 dark:text-orange-400">
-										{resultCounts.sooner}
+										{easeCounts[EASE.MISSED]}
 									</div>
 									<div className="text-xs text-gray-500">
-										{getPercentage(resultCounts.sooner)}%
+										{getPercentage(easeCounts[EASE.MISSED])}
+										%
 									</div>
 								</div>
 								<div className="text-center">
 									<div className="flex items-center justify-center gap-1.5 mb-1">
 										<div className="w-3 h-3 rounded-full bg-green-500" />
 										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{RESULT_LABELS.right}
+											{EASE_LABELS[EASE.EFFORTFUL]}
 										</span>
 									</div>
 									<div className="text-lg font-bold text-green-600 dark:text-green-400">
-										{resultCounts.right}
+										{easeCounts[EASE.EFFORTFUL]}
 									</div>
 									<div className="text-xs text-gray-500">
-										{getPercentage(resultCounts.right)}%
+										{getPercentage(
+											easeCounts[EASE.EFFORTFUL]
+										)}
+										%
 									</div>
 								</div>
 								<div className="text-center">
 									<div className="flex items-center justify-center gap-1.5 mb-1">
 										<div className="w-3 h-3 rounded-full bg-teal-500" />
 										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{RESULT_LABELS.later}
+											{EASE_LABELS[EASE.EASY]}
 										</span>
 									</div>
 									<div className="text-lg font-bold text-teal-600 dark:text-teal-400">
-										{resultCounts.later}
+										{easeCounts[EASE.EASY]}
 									</div>
 									<div className="text-xs text-gray-500">
-										{getPercentage(resultCounts.later)}%
+										{getPercentage(easeCounts[EASE.EASY])}%
 									</div>
 								</div>
 							</div>

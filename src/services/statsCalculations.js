@@ -1,10 +1,10 @@
 import {
 	getActiveReschedule,
 	getInterval,
-	RESULT_SCORES,
+	EASE_SCORES,
 } from './cardCalculations';
 import { calculateStreakStats } from './streak';
-import { RESULTS } from './grades';
+import { EASE, EASES } from './grades';
 
 // Aggregate statistics for the profile page, computed in one pass over every
 // review. Review history (recall, habits, records) includes archived decks;
@@ -21,8 +21,6 @@ const SESSION_GAP = 30 * 60 * 1000;
 const DURATION_CAP = 60 * 1000;
 // Weeks with fewer reviews than this are too noisy to plot a recall score
 const MIN_WEEKLY_REVIEWS = 10;
-
-export { RESULTS };
 
 export const GAP_BUCKETS = [
 	{ label: '< 1h', short: '<1h', max: HOUR },
@@ -112,8 +110,7 @@ export function computeStudyStats(appData, now = Date.now()) {
 	const retentionByWeek = new Map();
 	const gapRetention = GAP_BUCKETS.map(() => emptyRetention());
 	const overallRetention = emptyRetention();
-	const resultCounts = { forgot: 0, sooner: 0, right: 0, later: 0 };
-	const durationsByResult = { forgot: [], sooner: [], right: [], later: [] };
+	const durationsByEase = Object.fromEntries(EASES.map((e) => [e, []]));
 	const punchCard = Array.from({ length: 7 }, () => Array(24).fill(0));
 	const allTimestamps = [];
 	let studyTime = 0;
@@ -145,11 +142,11 @@ export function computeStudyStats(appData, now = Date.now()) {
 			const reviews = [...(card.reviews || [])]
 				.filter((review) => review?.timestamp)
 				.sort((a, b) => a.timestamp - b.timestamp);
-			let forgotCount = 0;
-			let soonerCount = 0;
+			let badCount = 0;
+			let missedCount = 0;
 
 			reviews.forEach((review, index) => {
-				const { timestamp, result } = review;
+				const { timestamp, ease } = review;
 				const date = new Date(timestamp);
 				const dayKey = formatDateKey(date);
 				const weekStart = startOfWeek(timestamp).getTime();
@@ -162,11 +159,8 @@ export function computeStudyStats(appData, now = Date.now()) {
 				);
 				punchCard[date.getDay()][date.getHours()]++;
 
-				if (resultCounts[result] !== undefined) {
-					resultCounts[result]++;
-				}
-				if (result === 'forgot') forgotCount++;
-				if (result === 'sooner') soonerCount++;
+				if (ease === EASE.BAD) badCount++;
+				if (ease === EASE.MISSED) missedCount++;
 
 				if (review.reviewDuration > 0) {
 					const capped = Math.min(
@@ -174,15 +168,15 @@ export function computeStudyStats(appData, now = Date.now()) {
 						DURATION_CAP
 					);
 					studyTime += capped;
-					durationsByResult[result]?.push(capped);
+					durationsByEase[ease]?.push(capped);
 				}
 
 				// The first review of a card is learning it, not recalling it
 				if (index === 0) return;
 				const gap = timestamp - reviews[index - 1].timestamp;
-				// Weighted by grade: Unfamiliar 0 up to Too Easy 1, so a
-				// Too Difficult counts less than a Too Easy
-				const recalled = RESULT_SCORES[result] ?? 0;
+				// Weighted by grade: Bad 0 up to Easy 1, so a Missed counts
+				// less than an Easy
+				const recalled = EASE_SCORES[ease] ?? 0;
 				const bucket = GAP_BUCKETS.findIndex((b) => gap < b.max);
 
 				for (const target of [
@@ -222,11 +216,11 @@ export function computeStudyStats(appData, now = Date.now()) {
 					deckName: deck.deckName,
 					deckColor: deck.deckColor,
 					reviewCount: reviews.length,
-					forgotCount,
-					soonerCount,
-					// Reviews graded Unfamiliar or Too Difficult
-					struggleCount: forgotCount + soonerCount,
-					lastResult: lastReview.result,
+					badCount,
+					missedCount,
+					// Reviews graded Bad or Missed
+					struggleCount: badCount + missedCount,
+					lastEase: lastReview.ease,
 				});
 			}
 
@@ -325,7 +319,6 @@ export function computeStudyStats(appData, now = Date.now()) {
 
 	return {
 		totalReviews: allTimestamps.length,
-		resultCounts,
 		records: {
 			currentStreak: calculateStreakStats(decks).streak,
 			longestStreak: longestStreak(dayKeys),
@@ -371,10 +364,10 @@ export function computeStudyStats(appData, now = Date.now()) {
 			busiestSlot,
 			reviewsByWeekday,
 			reviewsByHour,
-			medianDurationByResult: RESULTS.map((result) => ({
-				result,
-				median: median(durationsByResult[result]),
-				count: durationsByResult[result].length,
+			medianDurationByEase: EASES.map((ease) => ({
+				ease,
+				median: median(durationsByEase[ease]),
+				count: durationsByEase[ease].length,
 			})),
 		},
 		hardestCards: cardStats
