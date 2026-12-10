@@ -109,7 +109,7 @@ note (`src/services/notes.js`).
 
 Review results affect the next due date:
 
-- **Unfamiliar** (`forgot`): Reset to minimum interval (~10 minutes)
+- **Unfamiliar** (`forgot`): Reset to minimum interval (10 seconds)
 - **Too Difficult** (`sooner`): Halve the previous interval
 - **Effortful** (`right`): Keep the same interval
 - **Too Easy** (`later`): Double the interval

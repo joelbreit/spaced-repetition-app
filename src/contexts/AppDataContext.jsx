@@ -62,7 +62,7 @@ const demoData = {
 				{
 					cardId: 'demo-3',
 					front: "What does 'Bad' mean?",
-					back: "Bad means you didn't know the answer. It starts the card over at the minimum interval, e.g. 10 minutes.",
+					back: "Bad means you didn't know the answer. It starts the card over at the minimum interval, 10 seconds.",
 					reviews: [],
 					whenDue: Date.now(),
 				},

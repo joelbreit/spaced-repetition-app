@@ -91,7 +91,7 @@ UUIDs via `crypto.randomUUID()`. Timestamps in milliseconds (Unix epoch).
 
 Review results affect next interval:
 
-- **Unfamiliar** (`forgot`): Reset to minimum (~10 min)
+- **Unfamiliar** (`forgot`): Reset to minimum (10 seconds)
 - **Too Difficult** (`sooner`): 0.5x previous interval
 - **Effortful** (`right`): 1x previous interval
 - **Too Easy** (`later`): 2x previous interval
