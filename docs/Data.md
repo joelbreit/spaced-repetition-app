@@ -230,6 +230,138 @@ A card's newest reschedule entry is active until its next review
 `previousWhenDue` and `lastInterval` and removes the entry, so the log keeps
 only catch-ups that stand.
 
+## v11 (three schedulers) — planned
+
+Each deck picks its scheduler: **Elastic** (today's algorithm), **SM-2**
+(Anki's default) or **FSRS**. A deck can switch without losing anything, and
+the app can export to Anki and import progress back.
+
+- [ ] `deck.scheduler`: `"elastic"` (default when missing) | `"sm2"` | `"fsrs"`
+- [ ] Presets, Anki's "deck options": a new synced flat object type
+      (`presets`, one more `upsertFlat` in `merge.mjs`). Decks point at one
+      with `presetId` (missing = the default preset); Elastic ignores it.
+      Decks share presets so FSRS parameters trained on all reviews aren't
+      copied onto every deck, and they map one to one onto Anki's deck options
+- [ ] Synced user `settings`, merged as one value like deck/folder order:
+      `dayStartHour` (Anki's "next day starts at"), used for SM-2/FSRS due
+      dates
+- [ ] Each algorithm's own state on every card (`sm2`, `fsrs`), updated on
+      **every** review whichever algorithm is in charge, so a switch only
+      changes whose due date counts
+- [ ] `steps` on cards in (re)learning steps (SM-2 and FSRS share them, as in
+      Anki)
+- [ ] `lapses` counts Bad and Missed (both Anki's Again), not just Bad
+- [ ] Reviews record `scheduler` and `kind`; reviews imported from Anki have
+      `source: "anki"` and `reviewId` `anki-<revlog id>`. `ease` 4 (Anki's
+      Easy) is accepted, though there is no button for it
+- [ ] Optional `note.ankiGuid` (notes first made in Anki), `note.tags` and
+      `card.suspended`, so an Anki round trip doesn't drop them
+
+```json
+{
+	"settings": { "dayStartHour": 4, "updatedAt": 1234567890 },
+	"presets": [
+		{
+			"presetId": "unique-id",
+			"name": "Default",
+			"newPerDay": 20, // null = no limit (Elastic's behavior today)
+			"learnSteps": [60000, 600000], // ms (Anki: 1m 10m); SM-2 and FSRS only
+			"relearnSteps": [600000],
+			"sm2": {
+				"startingEase": 2.5,
+				"graduatingInterval": 1, // days
+				"easyInterval": 4, // days
+				"hardMultiplier": 1.2,
+				"easyBonus": 1.3,
+				"intervalModifier": 1.0,
+				"lapseMultiplier": 0, // Anki's "new interval" after Again
+				"maxInterval": 36500 // days
+			},
+			"fsrs": {
+				"desiredRetention": 0.9,
+				"params": null // null = FSRS defaults, or the 21 weights (e.g. from Anki's optimizer)
+			},
+			"updatedAt": 1234567890
+		}
+	],
+	"decks": [
+		{
+			"scheduler": "fsrs",
+			"presetId": "unique-id",
+			"cards": [
+				{
+					// Shared by all three: where the card is now. Never rebuilt
+					// from history; every algorithm continues from these
+					"whenDue": 1234567890,
+					"interval": 691200000, // ms; whole days for SM-2/FSRS once graduated
+					"lastReviewed": 1234567890,
+					"reps": 4,
+					"lapses": 1, // Bad + Missed
+					// In (re)learning steps; missing once graduated
+					"steps": { "at": 0, "relearning": true },
+					// Each algorithm's memory of the card
+					"sm2": { "factor": 2.5 },
+					"fsrs": {
+						"s": 8.0, // stability, days
+						"d": 5.3, // difficulty, 1–10
+						"seeded": true // estimated, not yet learned from reviews
+					},
+					"suspended": false
+				}
+			]
+		}
+	],
+	"notes": [
+		{
+			"noteId": "unique-id", // exported to Anki as the note's guid
+			"ankiGuid": "f|Xk3#q9Lp", // only for notes first made in Anki
+			"tags": ["biology"]
+		}
+	]
+}
+```
+
+Review log entry:
+
+```json
+{
+	"cardId": "unique-id",
+	"reviewId": "unique-id", // "anki-<revlog id>" when imported from Anki
+	"timestamp": 1234567890,
+	"ease": -1 | 1 | 2 | 3 | 4, // 4 = Anki's Easy: imported only
+	"interval": 691200000,
+	"reviewDuration": 8000,
+	"scheduler": "fsrs", // which algorithm set the interval (missing = elastic)
+	"kind": "review", // "learn" | "review" | "relearn": Anki's revlog type
+	"source": "anki" // optional: reviewed in Anki, then imported
+}
+```
+
+**Seeding.** A card without `sm2` or `fsrs` gets them the first time they're
+needed, with no history replay. `factor` is the preset's starting ease
+adjusted by counting past review-phase grades (−0.20 per Again, −0.15 per
+Hard, +0.15 per Easy, floor 1.3): grades alone, so the count is exact. `s` is
+estimated from `interval`, and `d` from `factor` (as Anki does for cards
+without a full revlog), marked `seeded`. An Anki import takes Anki's own
+`factor` and FSRS memory state instead. Seeded values are refined by later
+reviews; replaying history is only worth adding if new FSRS parameters come
+back from Anki's optimizer.
+
+**Not stored:**
+
+- One interval per algorithm: `interval` is shared.
+- S/D on each review: they can be rebuilt by replay if ever needed.
+- Anki card ids: cards are matched by (note guid, ord) on import.
+  Forward is ord 0, reverse ord 1, cloze cN is ord N−1.
+
+**Anki can't mix algorithms.** FSRS is on or off for a whole Anki collection,
+and Elastic has no Anki counterpart, so in Anki every deck runs under one
+algorithm. Each deck's `scheduler` stays on the app side and comes back
+intact on import.
+
+- Note: no migration. Every new field is optional, and missing ones default
+  (Elastic, the default preset) or are seeded as above.
+
 ## v10 (Good is 3)
 
 - [x] The fourth grade is Good, `ease` 3, as Anki's Good, replacing Easy (4):
