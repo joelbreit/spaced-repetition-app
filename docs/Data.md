@@ -236,7 +236,12 @@ Each deck picks its scheduler: **Elastic** (today's algorithm), **SM-2**
 (Anki's default) or **FSRS**. A deck can switch without losing anything, and
 the app can export to Anki and import progress back.
 
+- [x] Scheduler interface (`src/services/schedulers/`): Elastic moved behind
+      it; `applyReview()` runs every scheduler on every review and takes the
+      interval from the deck's. Reviews by a scheduler other than Elastic
+      record it in `scheduler`
 - [ ] `deck.scheduler`: `"elastic"` (default when missing) | `"sm2"` | `"fsrs"`
+      (read already; nothing sets it yet)
 - [ ] Presets, Anki's "deck options": a new synced flat object type
       (`presets`, one more `upsertFlat` in `merge.mjs`). Decks point at one
       with `presetId` (missing = the default preset); Elastic ignores it.

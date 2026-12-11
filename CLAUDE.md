@@ -11,6 +11,7 @@ npm run lint         # Run ESLint
 npm run format       # Format all files with Prettier
 npm run format:check # Check formatting without writing
 npm run preview      # Preview production build
+npm test             # Run the unit tests (Vitest)
 ```
 
 Backend (from `backend/`):
@@ -39,7 +40,8 @@ Key files:
 
 - `src/contexts/AppDataContext.jsx` - Central data state, auto-sync with 10s debounce
 - `src/contexts/AuthContext.jsx` - Cognito auth, token refresh every 45 min
-- `src/services/cardCalculations.js` - Spaced repetition algorithm
+- `src/services/schedulers/` - Schedulers (Elastic now; SM-2 and FSRS planned, docs/Data.md v11): `applyReview()` grades a card with its deck's scheduler (`deck.scheduler`, missing = Elastic) and keeps every scheduler's own state on the card up to date
+- `src/services/cardCalculations.js` - Card scheduling state, mastery and burden
 - `src/services/apiStorage.js` - API client (`/data` GET, `/sync` POST, `/reviews` GET/POST)
 - `src/services/sync.js` + `backend/.../merge.mjs` - Saves merge object by object across devices (`updatedAt`, graves, `rev`/`usn`)
 - `src/services/reviewLog.js` - Reviews live in a separate monthly review log in S3, put back on cards in memory
@@ -89,7 +91,7 @@ UUIDs via `crypto.randomUUID()`. Timestamps in milliseconds (Unix epoch).
 
 ## Spaced Repetition Algorithm
 
-Each review stores its grade as a number, `ease` (constants `EASE` in `src/services/grades.js`), which sets the next interval:
+Each review stores its grade as a number, `ease` (constants `EASE` in `src/services/grades.js`). Under **Elastic** (`src/services/schedulers/elastic.js`), the default scheduler, it sets the next interval:
 
 - **Bad** (`-1`): Reset to minimum (10 seconds)
 - **Missed** (`1`): 0.5x previous interval

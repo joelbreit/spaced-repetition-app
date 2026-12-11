@@ -15,11 +15,8 @@ import Footer from '../components/Footer.jsx';
 import DemoBanner from '../components/DemoBanner';
 import { useAppData } from '../contexts/AppDataContext';
 import { useDeckOperations } from '../hooks/useDeckOperations';
-import {
-	applyReview,
-	isReviewed,
-	pickSchedule,
-} from '../services/cardCalculations';
+import { isReviewed, pickSchedule } from '../services/cardCalculations';
+import { applyReview } from '../services/schedulers';
 import { calculateStreakStats } from '../services/streak';
 import { getFlipDuration } from '../services/reviewSettings';
 import { shuffleSpreadingPartners } from '../services/reviewOrder';
@@ -235,7 +232,11 @@ function OverviewPage() {
 			},
 		]);
 
-		const updatedCard = applyReview(card, ease, timestamp, reviewDuration);
+		const updatedCard = applyReview(card, ease, {
+			deck: appData.decks?.find((d) => d.deckId === deckId),
+			timestamp,
+			reviewDuration,
+		});
 
 		// Only write the scheduling fields: the session copy of the card can be
 		// stale (e.g. its partner was edited mid-session), and writing it back

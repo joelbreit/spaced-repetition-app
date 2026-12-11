@@ -44,7 +44,8 @@ User (Browser)
 | `src/contexts/AppDataContext.jsx`                       | Central data state, load and sync logic              |
 | `src/contexts/AuthContext.jsx`                          | Cognito auth, token refresh, user state              |
 | `src/services/apiStorage.js`                            | API client (data, sync, reviews, read-aloud)         |
-| `src/services/cardCalculations.js`                      | Spaced repetition algorithm                          |
+| `src/services/schedulers/`                              | Schedulers: Elastic now, SM-2 and FSRS planned       |
+| `src/services/cardCalculations.js`                      | Card scheduling state, mastery and burden            |
 | `backend/template.yaml`                                 | SAM template: all backend infrastructure             |
 | `backend/src/functions/flashcards-api/index.mjs`        | Lambda: CRUD for flashcard data                      |
 | `backend/src/functions/flashcards-read-aloud/index.mjs` | Lambda: AWS Polly text-to-speech                     |
@@ -107,7 +108,7 @@ note (`src/services/notes.js`).
 
 ## Spaced Repetition Algorithm
 
-Each review stores its grade as a number, `ease` (`src/services/grades.js`), which sets the next due date:
+Each review stores its grade as a number, `ease` (`src/services/grades.js`). Under **Elastic** (`src/services/schedulers/elastic.js`), the default scheduler, it sets the next due date:
 
 - **Bad** (`-1`): Reset to minimum interval (10 seconds)
 - **Missed** (`1`): Halve the previous interval

@@ -25,14 +25,13 @@ import ReviewSettingsModal from './ReviewSettingsModal';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import AudioProgressBorder from './AudioProgressBorder';
 import {
-	applyReview,
-	calculateNextInterval,
 	getInterval,
 	calculateLearningStrength,
 	getPerDayReviewRate,
 	formatIntervalShort,
 	prettyPrintInterval,
 } from '../../services/cardCalculations';
+import { applyReview, gradeIntervals } from '../../services/schedulers';
 import { useAppData } from '../../contexts/AppDataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { readAloudAPI } from '../../services/apiStorage';
@@ -144,6 +143,11 @@ export default function CardReviewView({
 	const sourceDeck = currentCard?.sourceDeckId
 		? appData.decks?.find((d) => d.deckId === currentCard.sourceDeckId)
 		: null;
+	// The deck the card is in, whose scheduler grades it
+	const cardDeck =
+		sourceDeck ??
+		appData.decks?.find((d) => d.deckId === deck.deckId) ??
+		deck;
 	const displayDeckName = sourceDeck?.deckName || deck.deckName;
 	const displayDeckSymbol = sourceDeck?.deckSymbol || deck.deckSymbol;
 	const displayDeckColor = sourceDeck?.deckColor || deck.deckColor;
@@ -493,7 +497,11 @@ export default function CardReviewView({
 			setSelectedReview(ease);
 			pendingReviewRef.current = { ease, timestamp, reviewDuration };
 			setGradedCard(
-				applyReview(currentCard, ease, timestamp, reviewDuration)
+				applyReview(currentCard, ease, {
+					deck: cardDeck,
+					timestamp,
+					reviewDuration,
+				})
 			);
 
 			setTimeout(() => {
@@ -505,7 +513,12 @@ export default function CardReviewView({
 				}
 			}, 600);
 		},
-		[currentCard, readAloudSettings.waitForAudio, commitPendingReview]
+		[
+			currentCard,
+			cardDeck,
+			readAloudSettings.waitForAudio,
+			commitPendingReview,
+		]
 	);
 
 	// While waiting on audio, advance once it ends, is paused or fails
@@ -732,11 +745,10 @@ export default function CardReviewView({
 	};
 
 	// What each grade would schedule, shown on the buttons before choosing
-	const previewIntervals = Object.fromEntries(
-		GRADES.map(({ ease }) => [
-			ease,
-			calculateNextInterval(ease, currentCard),
-		])
+	const previewIntervals = gradeIntervals(
+		currentCard,
+		cardDeck,
+		GRADES.map(({ ease }) => ease)
 	);
 
 	// Last few grades as bars, oldest to newest

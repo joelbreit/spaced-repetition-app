@@ -139,13 +139,21 @@ checkAPIHealth(); // OPTIONS /data
 readAloudAPI(text, voiceId, engine, { authToken, refreshToken }); // POST /read-aloud (signed-in only)
 ```
 
+### `schedulers/`
+
+Each deck picks a scheduler with `deck.scheduler` (missing or unknown =
+Elastic; SM-2 and FSRS are planned, see docs/Data.md v11). A scheduler is
+`{ id, label, review(card, ease, { now }) }` returning `{ interval, whenDue?,
+state? }`: `state` is its own fields for the card (e.g. `sm2`). Every
+scheduler reviews every card so its state stays current, but only the deck's
+own sets the interval and due date. `applyReview()` and `gradeIntervals()`
+(the grade buttons' previews) live in `schedulers/index.js`; Elastic is
+`schedulers/elastic.js`. Tests: `schedulers.test.js` (`npm test`).
+
 ### `cardCalculations.js`
 
-Spaced repetition logic:
-
-- Calculate next due date based on review result
-- Determine card status (new, learning, struggling, mastered)
-- Sort cards by review priority
+Card scheduling state (`getInterval`, `getLastReviewed`, `isReviewed`,
+`SCHEDULE_FIELDS`), mastery, burden and card counts.
 
 ### `streak.js`
 
@@ -263,14 +271,19 @@ Anki's `#separator:`/`#html:` header lines are understood.
 
 ### Adding Reviews
 
-Use `applyReview()` from `services/cardCalculations.js`: it appends the review
-and updates the card's scheduling state (`whenDue`, `interval`, `reps`,
-`lapses`, `lastReviewed`) together. Code that restores a card's schedule (like
+Use `applyReview()` from `services/schedulers`, passing the card's deck (for a
+folder review, the card's `sourceDeckId` deck): it appends the review and
+updates the card's scheduling state (`whenDue`, `interval`, `reps`, `lapses`,
+`lastReviewed`, and each scheduler's own state) together. Code that restores a card's schedule (like
 undo) should copy all of `SCHEDULE_FIELDS` (`pickSchedule(card)`). Check
 whether a card is new with `isReviewed(card)`, not `card.reviews.length`.
 
 ```jsx
-const updatedCard = applyReview(card, EASE.EFFORTFUL, Date.now(), timeSpentMs);
+const updatedCard = applyReview(card, EASE.EFFORTFUL, {
+	deck,
+	timestamp: Date.now(),
+	reviewDuration: timeSpentMs,
+});
 ```
 
 Auto-save sends the new review to the review log; no other step is needed.

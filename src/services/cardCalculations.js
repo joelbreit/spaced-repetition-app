@@ -16,7 +16,8 @@ export const MIN_INTERVAL = 10 * 1000;
 // cards saved before these fields existed.
 // ============================================
 
-// The fields a review changes, for undoing one
+// The fields a review changes, for undoing one: the shared scheduling state
+// and each scheduler's own (see services/schedulers)
 export const SCHEDULE_FIELDS = [
 	'reviews',
 	'whenDue',
@@ -24,6 +25,9 @@ export const SCHEDULE_FIELDS = [
 	'reps',
 	'lapses',
 	'lastReviewed',
+	'steps',
+	'sm2',
+	'fsrs',
 ];
 
 export function pickSchedule(card) {
@@ -119,76 +123,6 @@ export function formatIntervalShort(interval) {
 		n < 10 ? Math.round(n * 10) / 10 : Math.round(n);
 	if (days < 365) return `${oneDecimal(days / 30)}mo`;
 	return `${oneDecimal(days / 365)}y`;
-}
-
-export function calculateNextInterval(ease, card, timestamp = Date.now()) {
-	// Always go to minimum interval
-	if (ease === EASE.BAD) {
-		return MIN_INTERVAL;
-	}
-
-	const lastReviewed = getLastReviewed(card);
-	const timeSinceLastReview = lastReviewed
-		? timestamp - lastReviewed
-		: MIN_INTERVAL;
-
-	const previousInterval = getInterval(card);
-
-	// 0.5x MIN(last interval, time since last review)
-	if (ease === EASE.MISSED) {
-		return Math.max(
-			Math.min(previousInterval, timeSinceLastReview) * 0.5,
-			MIN_INTERVAL
-		);
-	}
-
-	// 1x last interval
-	if (ease === EASE.EFFORTFUL) {
-		return Math.max(previousInterval, MIN_INTERVAL);
-	}
-
-	// 2x MAX(last interval, time since last review)
-	if (ease === EASE.GOOD) {
-		if (timeSinceLastReview < previousInterval) {
-			// prevent exploding due date for early reviews
-			// interval + 2x time since last review
-			return previousInterval + 2 * timeSinceLastReview;
-		} else {
-			return Math.max(
-				Math.max(previousInterval, timeSinceLastReview) * 2,
-				MIN_INTERVAL
-			);
-		}
-	}
-
-	return MIN_INTERVAL;
-}
-
-// The card as it will be after this grade: the review appended and its
-// scheduling state and next due date set. Shared by recording a review and previewing its stats.
-export function applyReview(
-	card,
-	ease,
-	timestamp = Date.now(),
-	reviewDuration = 0
-) {
-	const interval = calculateNextInterval(ease, card, timestamp);
-	const review = {
-		reviewId: `${timestamp}-${Math.random().toString(36).slice(2, 11)}`,
-		timestamp,
-		interval,
-		ease,
-		reviewDuration,
-	};
-	return {
-		...card,
-		reviews: [...(card.reviews || []), review],
-		whenDue: timestamp + interval,
-		interval,
-		reps: getReps(card) + 1,
-		lapses: (card.lapses ?? 0) + (ease === EASE.BAD ? 1 : 0),
-		lastReviewed: timestamp,
-	};
 }
 
 // A catch-up reschedule (see services/catchUp.js) applies until the card's
