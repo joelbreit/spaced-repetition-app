@@ -9,6 +9,7 @@ import {
 	Library,
 	Folder,
 	PackageOpen,
+	FileInput,
 	FileOutput,
 } from 'lucide-react';
 import {
@@ -32,6 +33,7 @@ import StudyStatistics from './StudyStatistics';
 import SortableContainerItem from './SortableContainerItem';
 import Breadcrumbs from './Breadcrumbs';
 import IconPicker from './IconPicker';
+import ImportAnkiModal from './ImportAnkiModal';
 import ImportPackModal from './ImportPackModal';
 import {
 	DEFAULT_DECK_ICON,
@@ -74,6 +76,7 @@ export default function FolderBrowserView({
 	const [editingColor, setEditingColor] = useState(DEFAULT_CONTAINER_COLOR);
 	const [showNewDeckForm, setShowNewDeckForm] = useState(false);
 	const [showImportPack, setShowImportPack] = useState(false);
+	const [showImportAnki, setShowImportAnki] = useState(false);
 	const [showNewFolderForm, setShowNewFolderForm] = useState(false);
 	const [searchTerm, setSearchTerm] = useState('');
 
@@ -484,7 +487,21 @@ export default function FolderBrowserView({
 						{exportingAnki ? 'Exporting…' : 'Export to Anki'}
 					</button>
 				)}
+
+				{!showNewFolderForm && !showNewDeckForm && !folderId && (
+					<button
+						onClick={() => setShowImportAnki(true)}
+						title="Bring back reviews, due dates, edits and new notes from an Anki package (.apkg)"
+						className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200"
+					>
+						<FileInput className="h-5 w-5" />
+						Import from Anki
+					</button>
+				)}
 			</div>
+			{showImportAnki && (
+				<ImportAnkiModal onClose={() => setShowImportAnki(false)} />
+			)}
 			{showImportPack && (
 				<ImportPackModal
 					parentFolderId={folderId || null}

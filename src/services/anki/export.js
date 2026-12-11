@@ -18,7 +18,7 @@
 //   Starred cards' notes get the tag "marked"; flagged cards Anki's red flag.
 // - Reviews: one revlog row each, its id the review's timestamp. Bad and
 //   Missed are Again (1), Effortful Hard (2), Good Good (3). Catch-up
-//   reschedules are "Manual" rows. The ease factor Anki needs is worked out
+//   reschedules are "Manual" rows. Easy (reviewed in Anki, imported) is Easy. The ease factor Anki needs is worked out
 //   from the grades: 250%, -20 points per Again and -15 per Hard once the
 //   card has an interval of a day or more, never below 130%.
 //
@@ -41,11 +41,18 @@ const ANKI_EASE = {
 	[EASE.MISSED]: 1,
 	[EASE.EFFORTFUL]: 2,
 	[EASE.GOOD]: 3,
+	[EASE.EASY]: 4,
 };
 
 // Anki's card.type, card.queue and revlog.type values
 export const CARD_TYPE = { NEW: 0, LEARN: 1, REVIEW: 2, RELEARN: 3 };
-export const QUEUE = { NEW: 0, LEARN: 1, REVIEW: 2, DAY_LEARN: 3 };
+export const QUEUE = {
+	SUSPENDED: -1,
+	NEW: 0,
+	LEARN: 1,
+	REVIEW: 2,
+	DAY_LEARN: 3,
+};
 export const REVLOG_TYPE = { LEARN: 0, REVIEW: 1, RELEARN: 2, MANUAL: 4 };
 
 const STARTING_FACTOR = 2500;
@@ -102,7 +109,7 @@ function idAllocator() {
 const nameComponent = (name, fallback) =>
 	(name || '').replace(/:{2,}/g, ':').trim() || fallback;
 
-function deckPathName(deck, foldersById) {
+export function deckPathName(deck, foldersById) {
 	const parts = [nameComponent(deck.deckName, 'Untitled deck')];
 	const seen = new Set();
 	let folder = foldersById.get(deck.parentFolderId);
@@ -417,6 +424,8 @@ export function buildAnkiExport(
 				ord,
 				mod: Math.floor(now / 1000),
 				...scheduling.card,
+				// Suspended in Anki and imported: suspended again
+				...(card.suspended && { queue: QUEUE.SUSPENDED }),
 			});
 			scheduling.revlog.forEach(({ timestamp, ...row }) => {
 				revlog.push({ id: revlogId(timestamp), cid: id, ...row });

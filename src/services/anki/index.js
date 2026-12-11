@@ -1,22 +1,12 @@
 // Export to Anki in the browser. Loaded on demand (it brings sql.js, its
 // WebAssembly and marked), so the app doesn't pay for it until used.
 
-import initSqlJs from 'sql.js';
-import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 // marked's browser build isn't in its package exports, so by path
 import markedSource from '../../../node_modules/marked/lib/marked.umd.js?raw';
 import cardScriptSource from './cardScript.js?raw';
 import { buildAnkiExport } from './export';
+import { loadSql } from './loadSql';
 import { writeAnkiPackage } from './package';
-
-let sqlPromise;
-const loadSql = () =>
-	(sqlPromise ||= initSqlJs({ locateFile: () => sqlWasmUrl }).catch(
-		(error) => {
-			sqlPromise = null;
-			throw error;
-		}
-	));
 
 const fileBase = (name) =>
 	(name || 'flashcards')

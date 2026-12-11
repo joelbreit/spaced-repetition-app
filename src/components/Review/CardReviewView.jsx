@@ -84,6 +84,7 @@ const GRADE_MARKS = {
 	[EASE.MISSED]: 'h-2 bg-orange-500',
 	[EASE.EFFORTFUL]: 'h-2.5 bg-green-500',
 	[EASE.GOOD]: 'h-3 bg-teal-500',
+	[EASE.EASY]: 'h-3 bg-sky-500',
 };
 
 const RECENT_GRADE_COUNT = 5;

@@ -46,4 +46,5 @@ export const EASE_SWATCH_CLASSES = {
 	[EASE.MISSED]: 'bg-orange-500 dark:bg-orange-400',
 	[EASE.EFFORTFUL]: 'bg-green-500 dark:bg-green-400',
 	[EASE.GOOD]: 'bg-teal-500 dark:bg-teal-400',
+	[EASE.EASY]: 'bg-sky-500 dark:bg-sky-400',
 };

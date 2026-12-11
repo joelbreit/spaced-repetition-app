@@ -4,7 +4,7 @@ import {
 	EASE_SCORES,
 } from './cardCalculations';
 import { calculateStreakStats } from './streak';
-import { EASE, EASES } from './grades';
+import { ALL_EASES, EASE } from './grades';
 
 // Aggregate statistics for the profile page, computed in one pass over every
 // review. Review history (recall, habits, records) includes archived decks;
@@ -110,7 +110,7 @@ export function computeStudyStats(appData, now = Date.now()) {
 	const retentionByWeek = new Map();
 	const gapRetention = GAP_BUCKETS.map(() => emptyRetention());
 	const overallRetention = emptyRetention();
-	const durationsByEase = Object.fromEntries(EASES.map((e) => [e, []]));
+	const durationsByEase = Object.fromEntries(ALL_EASES.map((e) => [e, []]));
 	const punchCard = Array.from({ length: 7 }, () => Array(24).fill(0));
 	const allTimestamps = [];
 	let studyTime = 0;
@@ -364,7 +364,7 @@ export function computeStudyStats(appData, now = Date.now()) {
 			busiestSlot,
 			reviewsByWeekday,
 			reviewsByHour,
-			medianDurationByEase: EASES.map((ease) => ({
+			medianDurationByEase: ALL_EASES.map((ease) => ({
 				ease,
 				median: median(durationsByEase[ease]),
 				count: durationsByEase[ease].length,

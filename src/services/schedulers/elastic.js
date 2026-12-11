@@ -36,7 +36,8 @@ export function nextInterval(ease, card, now = Date.now()) {
 		return Math.max(previousInterval, MIN_INTERVAL);
 	}
 
-	if (ease === EASE.GOOD) {
+	// Easy only comes from Anki; here it counts as Good
+	if (ease === EASE.GOOD || ease === EASE.EASY) {
 		// Reviewed early: grow from the interval by twice the time that
 		// passed, so early reviews don't make the due date explode
 		if (timeSinceLastReview < previousInterval) {

@@ -4,3 +4,6 @@ exclude
 
 # SAM build output
 backend/.aws-sam
+
+# Written by Anki (fixtures/trial.py)
+src/services/anki/fixtures/

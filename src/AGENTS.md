@@ -149,6 +149,15 @@ sql.js and zips them with fflate; `index.js` loads sql.js, its WebAssembly
 and marked on demand. `cardScript.js` runs inside Anki, not in the app. The
 mapping is in docs/Data.md, "Anki export".
 
+Import from Anki (`ImportAnkiModal`, a button at the top of the folder
+browser). `readAnkiPackage()` in `read.js` reads either package format into
+plain rows; `planAnkiImport(data, col)` in `import.js` works out the new app
+data and a summary (pure: the preview and the import both run it, the
+import on the latest data); `importFile.js` loads sql.js and fzstd on demand
+and prepares the images new or edited notes use. `import.test.js` checks it
+against real Anki packages in `fixtures/` (remade with `fixtures/trial.py`;
+see docs/Data.md, "Anki import").
+
 ### `schedulers/`
 
 Each deck picks a scheduler with `deck.scheduler` (missing or unknown =

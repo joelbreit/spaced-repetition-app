@@ -45,7 +45,7 @@ User (Browser)
 | `src/contexts/AuthContext.jsx`                          | Cognito auth, token refresh, user state              |
 | `src/services/apiStorage.js`                            | API client (data, sync, reviews, read-aloud)         |
 | `src/services/schedulers/`                              | Schedulers: Elastic now, SM-2 and FSRS planned       |
-| `src/services/anki/`                                    | Export to Anki (.apkg) with review history           |
+| `src/services/anki/`                                    | Export to and import from Anki (.apkg)               |
 | `src/services/cardCalculations.js`                      | Card scheduling state, mastery and burden            |
 | `backend/template.yaml`                                 | SAM template: all backend infrastructure             |
 | `backend/src/functions/flashcards-api/index.mjs`        | Lambda: CRUD for flashcard data                      |
@@ -116,7 +116,7 @@ Each review stores its grade as a number, `ease` (`src/services/grades.js`). Und
 - **Effortful** (`2`): Keep the same interval
 - **Good** (`3`): Double the interval
 
-The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and there is no button for Easy (4).
+The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and there is no button for Easy (4): it only comes on reviews imported from Anki (`source: 'anki'`).
 
 Card priority during review:
 

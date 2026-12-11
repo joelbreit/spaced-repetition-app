@@ -244,7 +244,8 @@ the app can export to Anki and import progress back.
       (read already; nothing sets it yet)
 - [x] Anki export (`src/services/anki/`, see "Anki export" below): a deck, a
       folder or everything as an `.apkg` with scheduling and review history
-- [ ] Anki import: progress made in Anki back into the app
+- [x] Anki import (`src/services/anki/`, see "Anki import" below): reviews,
+      due dates, edits, flags and new notes from an `.apkg` or `.colpkg`
 - [ ] Presets, Anki's "deck options": a new synced flat object type
       (`presets`, one more `upsertFlat` in `merge.mjs`). Decks point at one
       with `presetId` (missing = the default preset); Elastic ignores it.
@@ -259,11 +260,13 @@ the app can export to Anki and import progress back.
 - [ ] `steps` on cards in (re)learning steps (SM-2 and FSRS share them, as in
       Anki)
 - [ ] `lapses` counts Bad and Missed (both Anki's Again), not just Bad
-- [ ] Reviews record `scheduler` and `kind`; reviews imported from Anki have
-      `source: "anki"` and `reviewId` `anki-<revlog id>`. `ease` 4 (Anki's
-      Easy) is accepted, though there is no button for it
-- [ ] Optional `note.ankiGuid` (notes first made in Anki), `note.tags` and
-      `card.suspended`, so an Anki round trip doesn't drop them
+- [ ] Reviews record `scheduler` and `kind`. Done for reviews imported from
+      Anki, which also have `source: "anki"` and `reviewId`
+      `anki-<revlog id>`; `ease` 4 (Anki's Easy) is accepted on those only,
+      though there is no button for it
+- [x] Optional `note.ankiGuid` (notes first made in Anki), `note.tags` and
+      `card.suspended`, so an Anki round trip doesn't drop them (stored and
+      exported again; suspended cards aren't skipped in reviews here yet)
 
 ```json
 {
@@ -415,6 +418,65 @@ Checking a package with Anki itself: `export.test.js` writes its sample
 package to `$ANKI_EXPORT_OUT` when set, and Anki's Python package (`pip
 install anki`) can import it into a scratch collection with
 `Collection.import_anki_package()`.
+
+### Anki import
+
+**Import from Anki** (the folder browser, at the top) reads an `.apkg` (or a
+`.colpkg` backup) exported from Anki with "Include scheduling information"
+and "Include media" on, shows what it will change, then applies it.
+
+- **Reading** (`read.js`): both formats Anki writes. Since 2.1.50:
+  `collection.anki21b`, zstd-compressed (fzstd), schema 18 (decks and note
+  types in tables of their own, deck levels separated by `\x1f`, `media` a
+  protobuf list, media files zstd-compressed). With "Support older Anki
+  versions": `collection.anki21`/`.anki2`, schema 11, as the export writes.
+  Anki's `unicase` collation isn't in sql.js, so the `fields` table can't be
+  read: fields are taken by position (first: front or cloze text, second:
+  back or Back Extra).
+- **Matching:** a note by its guid (`noteId`, or `ankiGuid` for notes first
+  made in Anki); a card by ord (forward 0, reverse 1, cloze cN ord N−1). A
+  guid that is one of the app's ids but matches no note here was deleted
+  here after the export, and isn't brought back.
+- **Reviews:** each revlog answer the card doesn't have becomes a review:
+  `reviewId` `anki-<revlog id>`, `timestamp` the revlog id, `ease` as is
+  (Again 1 is Missed, Hard 2 Effortful, Good 3 Good, Easy 4 Easy), `interval`
+  from `ivl`, `reviewDuration` from `time`, `kind` learn / review / relearn /
+  filtered, `scheduler` `fsrs` if the card has FSRS memory state, else
+  `sm2`, and `source: "anki"`. A review the app exported comes back within a
+  second of its own timestamp and is recognised as the same one.
+- **Scheduling:** if Anki has a revlog row newer than the card's last review
+  or catch-up here, the card takes Anki's state: review cards are due at the
+  start (4am, or the package's rollover) of their due day, with `ivl` days as
+  the interval; (re)learning cards at their due time, the interval being the
+  time from the last review to then. `sm2.factor` is Anki's factor / 1000;
+  `fsrs` is Anki's memory state (`{ s, d, seeded: false }`). If that newest
+  row is a "Set due date" or reschedule (revlog type 4 or 5), it also becomes
+  a catch-up entry (`source: "anki"`), so it undoes like one. Otherwise the
+  card keeps its own state and only gains the older reviews. `reps` is
+  always the number of reviews, so loading doesn't work the state out again.
+- **Flags and suspension:** Anki's (any flag colour is a flag), if the card's
+  `mod` there is newer than its `updatedAt` here.
+- **Text, tags and stars:** Anki's, if the note's `mod` there is newer than
+  its `updatedAt` here; if not, the app's text is kept and the preview says
+  so. Fields go back to Markdown (`fromField`): `<br>` and `<div>` are line
+  breaks, `<b>`/`<i>`/`<a>`/`<li>` become Markdown, other markup leaves its
+  text, entities are decoded. Images the app exported keep their names;
+  others are prepared and stored like pasted images. The tag `marked` is
+  the star; other tags go to `note.tags`.
+- **New notes and cards** (made in Anki, or a reverse card turned on there):
+  in the deck where the note's other cards are; for a new note, the deck
+  most of its Anki deck's matched cards are in, else the deck whose folder
+  path is the Anki deck's name, else a new deck (and folders) of that name.
+  Only a note's first two card templates and the cloze numbers in its text
+  make cards.
+- **Deleted:** only cloze cards whose number was taken out of the text in
+  Anki, as editing here does, listed in the preview.
+
+The tests (`import.test.js`) read real Anki packages in `fixtures/`, made by
+`fixtures/trial.py` from the export test's package: it grades, edits, adds,
+flags, suspends and sets a due date in Anki (FSRS on), then exports in both
+formats and writes down what Anki says about each card (`trial.json`).
+Tests run in UTC (`vite.config.js`), as the fixtures were made.
 
 ## v10 (Good is 3)
 

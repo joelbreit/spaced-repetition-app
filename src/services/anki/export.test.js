@@ -1,10 +1,9 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import process from 'node:process';
 import initSqlJs from 'sql.js';
 import { unzipSync, strFromU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { EASE } from '../grades';
-import { applyReview } from '../schedulers';
 import {
 	ankiInterval,
 	BASIC_MODEL_ID,
@@ -17,128 +16,8 @@ import {
 	REVLOG_TYPE,
 	toField,
 } from './export';
-import { CARD_SCRIPT_NAME, plainField, writeAnkiPackage } from './package';
-
-const HOUR = 60 * 60 * 1000;
-// Noon local time, so day starts (4am) are unambiguous
-const T0 = new Date(2026, 0, 1, 12).getTime();
-const NOW = T0 + 20 * DAY;
-const IMAGE = `${'a'.repeat(64)}.png`;
-
-const review = (card, ease, at) =>
-	applyReview(card, ease, { timestamp: at, reviewDuration: 4000 });
-
-function sampleData() {
-	// Good on days 1, 2, 4 and 8: an 8-day interval, due on day 16
-	let forward = {
-		cardId: 'card-forward',
-		noteId: 'note-basic',
-		createdAt: T0,
-		isStarred: true,
-		isFlagged: true,
-	};
-	[1, 2, 4, 8].forEach((day) => {
-		forward = review(forward, EASE.GOOD, T0 + day * DAY);
-	});
-
-	// Good twice (20 s, then 4 days), Effortful, Missed (2 days), then Bad:
-	// relearning, due in 10 seconds
-	let cloze1 = {
-		cardId: 'card-cloze-1',
-		noteId: 'note-cloze',
-		template: 'cloze',
-		ord: 1,
-		createdAt: T0,
-	};
-	cloze1 = review(cloze1, EASE.GOOD, T0 + 1 * DAY);
-	cloze1 = review(cloze1, EASE.GOOD, T0 + 3 * DAY);
-	cloze1 = review(cloze1, EASE.EFFORTFUL, T0 + 7 * DAY);
-	cloze1 = review(cloze1, EASE.MISSED, NOW - 2 * HOUR);
-	cloze1 = review(cloze1, EASE.BAD, NOW - 10 * 1000);
-
-	// A catch-up after its last review
-	let misc = { cardId: 'card-misc', noteId: 'note-misc', createdAt: T0 };
-	misc = review(misc, EASE.GOOD, T0 + 1 * DAY);
-	misc = review(misc, EASE.GOOD, T0 + 3 * DAY);
-	misc = {
-		...misc,
-		interval: 2 * DAY,
-		whenDue: NOW + DAY,
-		reschedules: [
-			{
-				reviewId: 'reschedule-1',
-				type: 'reschedule',
-				timestamp: NOW - HOUR,
-				interval: 2 * DAY,
-				lastInterval: 4 * DAY,
-				previousWhenDue: T0 + 7 * DAY,
-			},
-		],
-	};
-
-	return {
-		folders: [
-			{ folderId: 'f-bio', folderName: 'Bio', parentFolderId: null },
-			{
-				folderId: 'f-cells',
-				folderName: 'Cells',
-				parentFolderId: 'f-bio',
-			},
-		],
-		notes: [
-			{ noteId: 'note-basic', front: 'What is ATP?', back: 'Energy' },
-			{
-				noteId: 'note-cloze',
-				type: 'cloze',
-				text: 'The {{c1::mitochondria}} is the {{c2::powerhouse::energy}} of the cell',
-				extra: 'From *biology*',
-			},
-			{
-				noteId: 'note-misc',
-				front: 'Is `a < b`?\n\n```js\nif (a < b) {}\n```',
-				back: `Yes ![diagram](media:${IMAGE})`,
-			},
-			{ noteId: 'note-empty', front: 'No back', back: '  ' },
-		],
-		decks: [
-			{
-				deckId: 'd-organelles',
-				deckName: 'Organelles',
-				parentFolderId: 'f-cells',
-				cards: [
-					forward,
-					{
-						cardId: 'card-reverse',
-						noteId: 'note-basic',
-						template: 'reverse',
-						createdAt: T0,
-					},
-					cloze1,
-					{
-						cardId: 'card-cloze-2',
-						noteId: 'note-cloze',
-						template: 'cloze',
-						ord: 2,
-						createdAt: T0,
-					},
-				],
-			},
-			{
-				deckId: 'd-misc',
-				deckName: 'Misc::Stuff',
-				parentFolderId: null,
-				cards: [
-					misc,
-					{
-						cardId: 'card-empty',
-						noteId: 'note-empty',
-						createdAt: T0,
-					},
-				],
-			},
-		],
-	};
-}
+import { CARD_SCRIPT_NAME, plainField } from './package';
+import { IMAGE, NOW, packageOf, sampleData, T0 } from './testData';
 
 const cardFor = (built, cardIndex) => built.cards[cardIndex];
 
@@ -309,6 +188,40 @@ describe('buildAnkiExport', () => {
 		const result = buildAnkiExport(forwardOnly, {}, { now: NOW });
 		expect(result.notes[0].fields[2]).toBe('');
 	});
+
+	it('sends back what came from Anki: suspensions and Easy grades', () => {
+		const forward = data.decks[0].cards[0];
+		const fromAnki = {
+			...data,
+			decks: [
+				{
+					...data.decks[0],
+					cards: [
+						{
+							...forward,
+							suspended: true,
+							reviews: [
+								...forward.reviews,
+								{
+									reviewId: 'anki-1',
+									timestamp: NOW - DAY,
+									ease: EASE.EASY,
+									interval: 30 * DAY,
+									source: 'anki',
+								},
+							],
+						},
+					],
+				},
+			],
+		};
+		const result = buildAnkiExport(fromAnki, {}, { now: NOW });
+		expect(result.cards[0]).toMatchObject({
+			type: CARD_TYPE.REVIEW,
+			queue: QUEUE.SUSPENDED,
+		});
+		expect(result.revlog.at(-1)).toMatchObject({ ease: 4, ivl: 30 });
+	});
 });
 
 describe('plainField', () => {
@@ -323,23 +236,8 @@ describe('writeAnkiPackage', () => {
 	it('writes a zip with the collection, the card script and the images', async () => {
 		const data = sampleData();
 		const built = buildAnkiExport(data, {}, { now: NOW });
-		const cardScript = [
-			readFileSync(
-				new URL(
-					'../../../node_modules/marked/lib/marked.umd.js',
-					import.meta.url
-				),
-				'utf8'
-			),
-			readFileSync(new URL('./cardScript.js', import.meta.url), 'utf8'),
-		].join('\n');
 		const SQL = await initSqlJs();
-		const zip = await writeAnkiPackage(built, {
-			SQL,
-			cardScript,
-			getImage: async () => new Blob([new Uint8Array([137, 80, 78, 71])]),
-			now: NOW,
-		});
+		const zip = await packageOf(built, SQL);
 		// For checking the file with Anki itself (see docs/Data.md)
 		if (process.env.ANKI_EXPORT_OUT) {
 			writeFileSync(process.env.ANKI_EXPORT_OUT, zip);

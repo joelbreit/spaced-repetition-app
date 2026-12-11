@@ -150,6 +150,7 @@ export const EASE_SCORES = {
 	[EASE.MISSED]: 0.25,
 	[EASE.EFFORTFUL]: 0.75,
 	[EASE.GOOD]: 1.0,
+	[EASE.EASY]: 1.0,
 };
 
 export function calculateLearningStrength(card) {

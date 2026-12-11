@@ -155,6 +155,8 @@ export default function CardEditView({
 				'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
 			[EASE.GOOD]:
 				'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20',
+			[EASE.EASY]:
+				'text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/20',
 		};
 		return (
 			colors[ease] ||

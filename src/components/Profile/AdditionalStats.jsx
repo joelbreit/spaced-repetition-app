@@ -9,7 +9,7 @@ import {
 import { useAppData } from '../../contexts/AppDataContext';
 import { useNotification } from '../../hooks/useNotification';
 import { repairCreatedAtValues } from '../../services/repairCreatedAt';
-import { EASE, EASES, EASE_LABELS } from '../../services/grades';
+import { ALL_EASES, EASE, EASE_LABELS } from '../../services/grades';
 
 export default function AdditionalStats({ appData }) {
 	const { setAppData } = useAppData();
@@ -146,7 +146,7 @@ export default function AdditionalStats({ appData }) {
 
 				// Calculate review grade distribution
 				const easeCounts = Object.fromEntries(
-					EASES.map((ease) => [ease, 0])
+					ALL_EASES.map((ease) => [ease, 0])
 				);
 
 				allCards.forEach((card) => {
@@ -178,9 +178,11 @@ export default function AdditionalStats({ appData }) {
 				const averageReviewsPerCard =
 					totalCards > 0 ? (totalReviews / totalCards).toFixed(2) : 0;
 
-				// Calculate review success rate (Effortful + Good / total)
+				// Calculate review success rate (Effortful, Good and Easy / total)
 				const successCount =
-					easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.GOOD];
+					easeCounts[EASE.EFFORTFUL] +
+					easeCounts[EASE.GOOD] +
+					easeCounts[EASE.EASY];
 				const successRate =
 					totalReviews > 0
 						? ((successCount / totalReviews) * 100).toFixed(1)
@@ -485,6 +487,18 @@ export default function AdditionalStats({ appData }) {
 										].toLocaleString()}
 									</span>
 								</div>
+								{stats.easeCounts[EASE.EASY] > 0 && (
+									<div className="flex items-center justify-between">
+										<span className="text-xs text-gray-600 dark:text-slate-400">
+											{EASE_LABELS[EASE.EASY]} (in Anki)
+										</span>
+										<span className="text-sm font-semibold text-sky-600 dark:text-sky-400">
+											{stats.easeCounts[
+												EASE.EASY
+											].toLocaleString()}
+										</span>
+									</div>
+								)}
 							</div>
 						</div>
 					)}
