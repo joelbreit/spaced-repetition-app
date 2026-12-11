@@ -244,7 +244,8 @@ the app can export to Anki and import progress back.
 - [ ] `deck.scheduler`: `"elastic"` (default when missing) | `"sm2"` | `"fsrs"`
       (read already; nothing sets it yet)
 - [x] SM-2 itself (`schedulers/sm2.js`, see "SM-2" below), checked against
-      Anki. Not registered as a scheduler yet, so no deck can use it
+      Anki, and registered: a deck with `scheduler: "sm2"` uses it (nothing
+      in the app sets that yet)
 - [x] Anki export (`src/services/anki/`, see "Anki export" below): a deck, a
       folder or everything as an `.apkg` with scheduling and review history
 - [x] Anki import (`src/services/anki/`, see "Anki import" below): reviews,
@@ -259,11 +260,13 @@ the app can export to Anki and import progress back.
       dates
 - [ ] Each algorithm's own state on every card (`sm2`, `fsrs`), updated on
       **every** review whichever algorithm is in charge, so a switch only
-      changes whose due date counts
-- [ ] `steps` on cards in (re)learning steps (SM-2 and FSRS share them, as in
+      changes whose due date counts. Done for `sm2`: under another
+      scheduler its ease follows the grades a card gets in review, and a
+      card gets it (seeded) on its first review since
+- [x] `steps` on cards in (re)learning steps (SM-2 and FSRS share them, as in
       Anki). Relearning steps also keep `days`, the interval the card goes
-      back to review with (Anki's `ivl` during relearning). Read and written
-      by `sm2.js`; nothing stores them until it's registered
+      back to review with (Anki's `ivl` during relearning). Set by the deck's
+      scheduler only; Elastic, which has no steps, removes them
 - [x] `lapses` counts Bad and Missed (both Anki's Again) on a card in
       review, as Anki counts lapses, not every Bad. Counts stored before stay
       as they are until the card's state is worked out again
@@ -403,6 +406,10 @@ true, days }`). The ease is `sm2.factor`.
   card, due on its `whenDue` day; under a day, it's at the step its
   interval has reached, relearning if it ever had a day or more. Ease is
   seeded as above.
+- **Switching** a deck's scheduler keeps everything: Elastic reads only the
+  shared `interval` and `lastReviewed`, and takes a card out of its steps;
+  SM-2 places a card by them as above, with the ease it kept meanwhile.
+  `schedulers.test.js` switches a card Elastic → SM-2 → Elastic → SM-2.
 - **Not done:** leeches (Anki's leech threshold) and per-deck options
   (Anki's defaults are `SM2_DEFAULTS`, until presets).
 

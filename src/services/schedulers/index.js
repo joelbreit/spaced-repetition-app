@@ -3,25 +3,30 @@
 // version doesn't know, uses Elastic.
 //
 // A scheduler is { id, label, review(card, ease, ctx) }, where ctx is
-// { now } and review returns:
+// { now, active }: `active` is whether it's the deck's own scheduler. As the
+// deck's own, review returns:
 //
 //   interval   ms until the card is due again
 //   whenDue    optional: when it's due, if not now + interval (e.g. at the
 //              start of a day)
-//   state      optional: the scheduler's own fields for the card, such as
-//              { sm2: { factor } }; written to the card
+//   state      optional: fields it sets on the card, its own (such as
+//              { sm2: { factor } }) and `steps`; a field set to undefined is
+//              removed
 //   kind       optional: the review's kind ('learn' | 'review' | 'relearn'),
 //              if the scheduler knows better than the card's interval
 //
 // Every scheduler reviews every card, whichever one the deck uses: each keeps
 // its own state up to date, so switching a deck's scheduler loses nothing.
-// Only the deck's own scheduler sets the interval and due date.
+// Only the deck's own scheduler sets the interval, due date and `steps`;
+// the others return only `state` with their own fields.
 
 import { getReps, isLapse, reviewKind } from '../cardCalculations';
 import elastic from './elastic';
+import sm2 from './sm2';
 
 export const SCHEDULERS = {
 	[elastic.id]: elastic,
+	[sm2.id]: sm2,
 };
 
 export const DEFAULT_SCHEDULER = elastic.id;
@@ -39,7 +44,7 @@ export function gradeIntervals(card, deck, eases, now = Date.now()) {
 	return Object.fromEntries(
 		eases.map((ease) => [
 			ease,
-			scheduler.review(card, ease, { now }).interval,
+			scheduler.review(card, ease, { now, active: true }).interval,
 		])
 	);
 }
@@ -60,15 +65,18 @@ export function applyReview(
 	ease,
 	{ deck, timestamp = Date.now(), reviewDuration = 0 } = {}
 ) {
-	const ctx = { now: timestamp };
 	const active = getScheduler(deck);
 
 	let outcome;
 	const state = {};
 	Object.values(SCHEDULERS).forEach((scheduler) => {
-		const result = scheduler.review(card, ease, ctx);
+		const isActive = scheduler === active;
+		const result = scheduler.review(card, ease, {
+			now: timestamp,
+			active: isActive,
+		});
 		Object.assign(state, result.state);
-		if (scheduler === active) outcome = result;
+		if (isActive) outcome = result;
 	});
 
 	const { interval } = outcome;
@@ -84,7 +92,7 @@ export function applyReview(
 	// Missing means Elastic, so older reviews need no migration
 	if (active.id !== DEFAULT_SCHEDULER) review.scheduler = active.id;
 
-	return {
+	const reviewed = {
 		...card,
 		...state,
 		reviews: [...(card.reviews || []), review],
@@ -94,4 +102,8 @@ export function applyReview(
 		lapses: (card.lapses ?? 0) + (isLapse(ease, kind) ? 1 : 0),
 		lastReviewed: timestamp,
 	};
+	Object.keys(state).forEach((field) => {
+		if (state[field] === undefined) delete reviewed[field];
+	});
+	return reviewed;
 }

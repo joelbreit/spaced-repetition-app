@@ -7,7 +7,8 @@
 //   Good (3)        2x the longer of interval and time since review
 //
 // It keeps no state of its own: the card's shared `interval` and
-// `lastReviewed` are all it reads.
+// `lastReviewed` are all it reads. It has no learning steps, so as a deck's
+// scheduler it takes a card out of any it was in under SM-2 or FSRS.
 
 import { EASE } from '../grades';
 import {
@@ -55,7 +56,11 @@ export function nextInterval(ease, card, now = Date.now()) {
 export default {
 	id: 'elastic',
 	label: 'Elastic',
-	review: (card, ease, { now }) => ({
-		interval: nextInterval(ease, card, now),
-	}),
+	review: (card, ease, { now, active }) =>
+		active
+			? {
+					interval: nextInterval(ease, card, now),
+					state: { steps: undefined },
+				}
+			: {},
 };

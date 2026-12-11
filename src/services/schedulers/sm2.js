@@ -24,6 +24,7 @@ import {
 	hasGraduated,
 	isReviewed,
 	REVIEW_KIND,
+	reviewKind,
 	reviewsWithKinds,
 } from '../cardCalculations';
 import { EASE } from '../grades';
@@ -382,6 +383,10 @@ export function seedEase(card, options = SM2_DEFAULTS) {
 		);
 }
 
+// The card's ease now: its own, or seeded from its history
+const easeOf = (card, options) =>
+	card.sm2?.factor >= MIN_EASE ? card.sm2.factor : seedEase(card, options);
+
 /**
  * Where a card is in SM-2's terms. A card that hasn't been under SM-2 (no
  * `steps`) is placed by its interval: a day or more is a review card; under
@@ -396,10 +401,7 @@ export function cardState(
 		options = SM2_DEFAULTS,
 	} = {}
 ) {
-	const factor =
-		card.sm2?.factor >= MIN_EASE
-			? card.sm2.factor
-			: seedEase(card, options);
+	const factor = easeOf(card, options);
 	const relearning = (at, days) => ({
 		phase: PHASE.RELEARNING,
 		at,
@@ -473,19 +475,36 @@ export default {
 	id: 'sm2',
 	label: 'SM-2',
 	/**
-	 * @param {Object} ctx - { now, dayStartHour?, options?, fuzz? (default
-	 *   true) }
+	 * @param {Object} ctx - { now, active, dayStartHour?, options?, fuzz?
+	 *   (default true) }
 	 */
 	review(
 		card,
 		ease,
 		{
 			now,
+			active = true,
 			dayStartHour = DEFAULT_DAY_START_HOUR,
 			options = SM2_DEFAULTS,
 			fuzz = true,
 		}
 	) {
+		// Under another scheduler, the ease follows the grades a card gets
+		// in review, as it would have under SM-2, so it's ready for a switch
+		if (!active) {
+			const factor = easeOf(card, options);
+			return {
+				state: {
+					sm2: {
+						factor:
+							reviewKind(card) === REVIEW_KIND.REVIEW
+								? changeEase(factor, button(ease))
+								: factor,
+					},
+				},
+			};
+		}
+
 		const state = cardState(card, { now, dayStartHour, options });
 		const seed = fuzz ? fuzzFactor(card) : null;
 		const next = nextStates(state, options, seed)[button(ease)];

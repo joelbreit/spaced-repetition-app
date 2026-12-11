@@ -9,6 +9,7 @@ import {
 	gradeIntervals,
 	SCHEDULERS,
 } from '.';
+import { dayNumber, dayStart } from './days';
 
 const SECOND = 1000;
 const HOUR = 60 * 60 * SECOND;
@@ -205,5 +206,157 @@ describe('isValidGrade', () => {
 		// 4 on a review made here under Elastic: Good, from before Good was 3
 		expect(isValidGrade({ ease: EASE.EASY })).toBe(false);
 		expect(isValidGrade({ ease: 0 })).toBe(false);
+	});
+});
+
+describe('SM-2 alongside Elastic', () => {
+	const SM2_DECK = { scheduler: 'sm2' };
+	const NOON = T0 + 12 * HOUR;
+	const MINUTE = 60 * SECOND;
+
+	it('keeps the SM-2 ease current on Elastic decks, from review grades', () => {
+		// Seeded from history on its first review: one Hard in review
+		const card = {
+			...reviewedCard(8 * DAY, 8 * DAY, NOON),
+			reviews: [
+				{
+					reviewId: 'r0',
+					timestamp: NOON - 20 * DAY,
+					ease: 3,
+					interval: 2 * DAY,
+				},
+				{
+					reviewId: 'r1',
+					timestamp: NOON - 8 * DAY,
+					ease: 2,
+					interval: 8 * DAY,
+				},
+			],
+			reps: 2,
+		};
+		const hard = applyReview(card, EASE.EFFORTFUL, { timestamp: NOON });
+		expect(hard.sm2).toEqual({ factor: 2.2 });
+		const good = applyReview(hard, EASE.GOOD, {
+			timestamp: NOON + 16 * DAY,
+		});
+		expect(good.sm2).toEqual({ factor: 2.2 });
+		// Elastic sets the interval; SM-2 only keeps its ease
+		expect(good.interval).toBe(2 * 16 * DAY);
+		expect(good).not.toHaveProperty('steps');
+		// Not in review yet: grades don't move the ease, as in Anki
+		const learning = applyReview({ cardId: 'new' }, EASE.MISSED, {
+			timestamp: NOON,
+		});
+		expect(learning.sm2).toEqual({ factor: 2.5 });
+	});
+
+	it('schedules SM-2 decks with SM-2, and says so on the review', () => {
+		const card = applyReview({ cardId: 'c1' }, EASE.GOOD, {
+			deck: SM2_DECK,
+			timestamp: NOON,
+		});
+		expect(card).toMatchObject({
+			steps: { at: 1 },
+			sm2: { factor: 2.5 },
+			reps: 1,
+		});
+		expect(card.interval).toBeGreaterThanOrEqual(10 * MINUTE);
+		expect(card.interval).toBeLessThan(15 * MINUTE);
+		expect(card.reviews[0]).toMatchObject({
+			scheduler: 'sm2',
+			kind: 'learn',
+		});
+		// Easy is a grade here
+		const easy = applyReview(card, EASE.EASY, {
+			deck: SM2_DECK,
+			timestamp: NOON + 10 * MINUTE,
+		});
+		expect(isValidGrade(easy.reviews[1])).toBe(true);
+		expect(easy).not.toHaveProperty('steps');
+		expect(easy.whenDue).toBe(
+			dayStart(dayNumber(NOON) + easy.interval / DAY)
+		);
+	});
+
+	it('shows on the buttons what grading gives', () => {
+		const card = applyReview({ cardId: 'c1' }, EASE.GOOD, {
+			deck: SM2_DECK,
+			timestamp: NOON,
+		});
+		const now = NOON + 2 * HOUR;
+		const preview = gradeIntervals(
+			card,
+			SM2_DECK,
+			[EASE.MISSED, EASE.GOOD, EASE.EASY],
+			now
+		);
+		[EASE.MISSED, EASE.GOOD, EASE.EASY].forEach((ease) => {
+			expect(
+				applyReview(card, ease, { deck: SM2_DECK, timestamp: now })
+					.interval
+			).toBe(preview[ease]);
+		});
+	});
+
+	it('switches Elastic → SM-2 → Elastic → SM-2 without losing anything', () => {
+		// Elastic: Good on days 1, 2, 4 and 8, so 8 days, due on day 16
+		let card = { cardId: 'c1' };
+		[1, 2, 4, 8].forEach((day) => {
+			card = applyReview(card, EASE.GOOD, {
+				timestamp: NOON + day * DAY,
+			});
+		});
+		expect(card).toMatchObject({ interval: 8 * DAY, sm2: { factor: 2.5 } });
+
+		// SM-2, on the due day: a review card of 8 days, on time. Good gives
+		// 8 × 2.5 = 20 days, give or take Anki's fuzz (18 to 22)
+		card = applyReview(card, EASE.GOOD, {
+			deck: SM2_DECK,
+			timestamp: NOON + 16 * DAY,
+		});
+		expect(card.interval / DAY).toBeGreaterThanOrEqual(18);
+		expect(card.interval / DAY).toBeLessThanOrEqual(22);
+		expect(card.whenDue).toBe(
+			dayStart(dayNumber(NOON + 16 * DAY) + card.interval / DAY)
+		);
+		const due = card.whenDue;
+
+		// A lapse: relearning, ease down, counted
+		card = applyReview(card, EASE.MISSED, {
+			deck: SM2_DECK,
+			timestamp: due,
+		});
+		expect(card).toMatchObject({
+			steps: { at: 0, relearning: true, days: 1 },
+			sm2: { factor: 2.3 },
+			lapses: 1,
+		});
+		expect(card.reviews.at(-1).kind).toBe('review');
+
+		// Back on Elastic: out of the steps, scheduled from the interval
+		card = applyReview(card, EASE.GOOD, { timestamp: due + HOUR });
+		expect(card).not.toHaveProperty('steps');
+		expect(card.interval).toBe(2 * HOUR);
+		expect(card.reviews.at(-1)).toMatchObject({ kind: 'relearn' });
+		expect(card.reviews.at(-1)).not.toHaveProperty('scheduler');
+		expect(card.sm2).toEqual({ factor: 2.3 });
+
+		// And SM-2 again: under a day after graduating, so relearning; Good
+		// finishes the one step and it's back in review at a day
+		card = applyReview(card, EASE.GOOD, {
+			deck: SM2_DECK,
+			timestamp: due + 3 * HOUR,
+		});
+		expect(card).not.toHaveProperty('steps');
+		expect(card.interval).toBe(DAY);
+		expect(card.reviews.at(-1)).toMatchObject({
+			kind: 'relearn',
+			scheduler: 'sm2',
+		});
+		expect(card).toMatchObject({
+			reps: 8,
+			lapses: 1,
+			sm2: { factor: 2.3 },
+		});
 	});
 });
