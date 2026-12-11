@@ -66,8 +66,8 @@ const GRADES = [
 		selected: 'ring-green-300 dark:ring-green-400',
 	},
 	{
-		ease: EASE.EASY,
-		label: EASE_LABELS[EASE.EASY],
+		ease: EASE.GOOD,
+		label: EASE_LABELS[EASE.GOOD],
 		hint: '↑',
 		button: 'bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 focus:ring-teal-500',
 		selected: 'ring-teal-300 dark:ring-teal-400',
@@ -84,7 +84,7 @@ const GRADE_MARKS = {
 	[EASE.BAD]: 'h-1 bg-red-500',
 	[EASE.MISSED]: 'h-2 bg-orange-500',
 	[EASE.EFFORTFUL]: 'h-2.5 bg-green-500',
-	[EASE.EASY]: 'h-3 bg-teal-500',
+	[EASE.GOOD]: 'h-3 bg-teal-500',
 };
 
 const RECENT_GRADE_COUNT = 5;
@@ -103,8 +103,8 @@ const GRADE_KEYS = {
 	2: EASE.MISSED,
 	ArrowRight: EASE.EFFORTFUL,
 	3: EASE.EFFORTFUL,
-	ArrowUp: EASE.EASY,
-	4: EASE.EASY,
+	ArrowUp: EASE.GOOD,
+	4: EASE.GOOD,
 };
 
 // Skip link picks up the color of the section it moves on to
@@ -661,7 +661,7 @@ export default function CardReviewView({
 				'bg-orange-500/20 dark:bg-orange-500/30 border-orange-500/50',
 			[EASE.EFFORTFUL]:
 				'bg-green-500/20 dark:bg-green-500/30 border-green-500/50',
-			[EASE.EASY]:
+			[EASE.GOOD]:
 				'bg-teal-500/20 dark:bg-teal-500/30 border-teal-500/50',
 		};
 		return colors[animationResult] || null;

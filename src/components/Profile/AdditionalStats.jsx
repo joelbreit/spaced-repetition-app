@@ -178,9 +178,9 @@ export default function AdditionalStats({ appData }) {
 				const averageReviewsPerCard =
 					totalCards > 0 ? (totalReviews / totalCards).toFixed(2) : 0;
 
-				// Calculate review success rate (Effortful + Easy / total)
+				// Calculate review success rate (Effortful + Good / total)
 				const successCount =
-					easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.EASY];
+					easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.GOOD];
 				const successRate =
 					totalReviews > 0
 						? ((successCount / totalReviews) * 100).toFixed(1)
@@ -477,11 +477,11 @@ export default function AdditionalStats({ appData }) {
 								</div>
 								<div className="flex items-center justify-between">
 									<span className="text-xs text-gray-600 dark:text-slate-400">
-										{EASE_LABELS[EASE.EASY]}
+										{EASE_LABELS[EASE.GOOD]}
 									</span>
 									<span className="text-sm font-semibold text-teal-600 dark:text-teal-400">
 										{stats.easeCounts[
-											EASE.EASY
+											EASE.GOOD
 										].toLocaleString()}
 									</span>
 								</div>

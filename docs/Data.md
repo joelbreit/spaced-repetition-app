@@ -207,7 +207,7 @@ deck isn't synced: a card that moves or comes back is added at the end.
 			"timestamp": 1234567890,
 			"reviewDuration": 1234567890, // v3: ms spent reviewing the card, may be missing
 			"interval": 1234567890, // added later, may be missing
-			"ease": -1 | 1 | 2 | 4 // the grade: Bad, Missed, Effortful, Easy (src/services/grades.js)
+			"ease": -1 | 1 | 2 | 3 // the grade: Bad, Missed, Effortful, Good (src/services/grades.js)
 		},
 		{
 			// v8: a catch-up (src/services/catchUp.js) rescheduled the card as if
@@ -229,6 +229,15 @@ A card's newest reschedule entry is active until its next review
 (`getActiveReschedule()`). Undoing a catch-up puts back each active entry's
 `previousWhenDue` and `lastInterval` and removes the entry, so the log keeps
 only catch-ups that stand.
+
+## v10 (Good is 3)
+
+- [x] The fourth grade is Good, `ease` 3, as Anki's Good, replacing Easy (4):
+      it was the ordinary "knew it" grade, which Anki calls Good. 4 is left
+      for Anki's Easy
+- Note: stored data was rewritten once by a script
+  (`backend/scripts/remap-easy-to-good.mjs`); nothing converts 4 on load.
+  Backups with 4 aren't imported, and `POST /reviews` rejects 4
 
 ## v9 (numeric grades)
 

@@ -9,7 +9,7 @@ const SHORTCUT_GROUPS = [
 			{ keys: ['←', '1'], description: EASE_LABELS[EASE.BAD] },
 			{ keys: ['↓', '2'], description: EASE_LABELS[EASE.MISSED] },
 			{ keys: ['→', '3'], description: EASE_LABELS[EASE.EFFORTFUL] },
-			{ keys: ['↑', '4'], description: EASE_LABELS[EASE.EASY] },
+			{ keys: ['↑', '4'], description: EASE_LABELS[EASE.GOOD] },
 			{ keys: ['Z'], description: 'Undo last review' },
 		],
 	},

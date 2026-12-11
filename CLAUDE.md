@@ -94,8 +94,8 @@ Each review stores its grade as a number, `ease` (constants `EASE` in `src/servi
 - **Bad** (`-1`): Reset to minimum (10 seconds)
 - **Missed** (`1`): 0.5x previous interval
 - **Effortful** (`2`): 1x previous interval
-- **Easy** (`4`): 2x previous interval
+- **Good** (`3`): 2x previous interval
 
-The numbers follow Anki's review log (Again 1, Hard 2, Good 3, Easy 4) where the grades line up; Bad has no Anki counterpart and 3 is unused. Labels come from `EASE_LABELS` and can change without migrating data. Data with any other grade (such as an old string `result`) isn't imported, and the API rejects it.
+The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and there is no button for Easy (4). Labels come from `EASE_LABELS` and can change without migrating data. Data with any other grade (such as an old string `result`, or `4` from before Good was 3) isn't imported, and the API rejects it.
 
 Review priority: Overdue → New (random) → Future (soonest first)

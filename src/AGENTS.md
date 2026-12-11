@@ -304,7 +304,7 @@ Uses `@dnd-kit` for reordering:
 In review mode (`CardReviewView.jsx`):
 
 - `Space` / `Enter`: Flip card or select "Effortful"
-- `1-4`: Select Bad/Missed/Effortful/Easy (button positions, not the stored `ease` numbers)
+- `1-4`: Select Bad/Missed/Effortful/Good (button positions, not the stored `ease` numbers)
 - `Arrow keys`: Navigate results
 
 ## Error Handling

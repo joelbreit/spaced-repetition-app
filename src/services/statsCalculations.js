@@ -174,8 +174,8 @@ export function computeStudyStats(appData, now = Date.now()) {
 				// The first review of a card is learning it, not recalling it
 				if (index === 0) return;
 				const gap = timestamp - reviews[index - 1].timestamp;
-				// Weighted by grade: Bad 0 up to Easy 1, so a Missed counts
-				// less than an Easy
+				// Weighted by grade: Bad 0 up to Good 1, so a Missed counts
+				// less than a Good
 				const recalled = EASE_SCORES[ease] ?? 0;
 				const bucket = GAP_BUCKETS.findIndex((b) => gap < b.max);
 

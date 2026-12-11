@@ -148,7 +148,7 @@ export function calculateNextInterval(ease, card, timestamp = Date.now()) {
 	}
 
 	// 2x MAX(last interval, time since last review)
-	if (ease === EASE.EASY) {
+	if (ease === EASE.GOOD) {
 		if (timeSinceLastReview < previousInterval) {
 			// prevent exploding due date for early reviews
 			// interval + 2x time since last review
@@ -215,7 +215,7 @@ export const EASE_SCORES = {
 	[EASE.BAD]: 0.0,
 	[EASE.MISSED]: 0.25,
 	[EASE.EFFORTFUL]: 0.75,
-	[EASE.EASY]: 1.0,
+	[EASE.GOOD]: 1.0,
 };
 
 export function calculateLearningStrength(card) {

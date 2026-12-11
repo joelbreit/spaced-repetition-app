@@ -112,9 +112,9 @@ Each review stores its grade as a number, `ease` (`src/services/grades.js`), whi
 - **Bad** (`-1`): Reset to minimum interval (10 seconds)
 - **Missed** (`1`): Halve the previous interval
 - **Effortful** (`2`): Keep the same interval
-- **Easy** (`4`): Double the interval
+- **Good** (`3`): Double the interval
 
-The numbers follow Anki's review log (Again 1, Hard 2, Good 3, Easy 4) where the grades line up; Bad has no Anki counterpart and 3 is unused.
+The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and there is no button for Easy (4).
 
 Card priority during review:
 

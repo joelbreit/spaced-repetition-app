@@ -34,7 +34,7 @@ const formatScoreScale = () =>
  * RetentionStats Component
  *
  * How well cards are remembered when they come back, scored by grade
- * (Bad 0% up to Easy 100%), by time since the previous review and by week.
+ * (Bad 0% up to Good 100%), by time since the previous review and by week.
  */
 export default function RetentionStats({ stats }) {
 	const colors = useChartColors();

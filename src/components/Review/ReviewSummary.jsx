@@ -177,7 +177,7 @@ export default function ReviewSummary({
 	const burdenChange = metricsAfter.totalBurden - metricsBefore.totalBurden;
 
 	const recallPercent = getPercentage(
-		easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.EASY]
+		easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.GOOD]
 	);
 	const cardsWord = `card${totalReviewed !== 1 ? 's' : ''}`;
 	const timeText =
@@ -398,12 +398,12 @@ export default function ReviewSummary({
 										}}
 									/>
 								)}
-								{easeCounts[EASE.EASY] > 0 && (
+								{easeCounts[EASE.GOOD] > 0 && (
 									<div
 										className="bg-teal-500 transition-all duration-500"
 										style={{
 											width: `${getPercentage(
-												easeCounts[EASE.EASY]
+												easeCounts[EASE.GOOD]
 											)}%`,
 										}}
 									/>
@@ -462,14 +462,14 @@ export default function ReviewSummary({
 									<div className="flex items-center justify-center gap-1.5 mb-1">
 										<div className="w-3 h-3 rounded-full bg-teal-500" />
 										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{EASE_LABELS[EASE.EASY]}
+											{EASE_LABELS[EASE.GOOD]}
 										</span>
 									</div>
 									<div className="text-lg font-bold text-teal-600 dark:text-teal-400">
-										{easeCounts[EASE.EASY]}
+										{easeCounts[EASE.GOOD]}
 									</div>
 									<div className="text-xs text-gray-500">
-										{getPercentage(easeCounts[EASE.EASY])}%
+										{getPercentage(easeCounts[EASE.GOOD])}%
 									</div>
 								</div>
 							</div>
