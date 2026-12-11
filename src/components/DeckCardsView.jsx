@@ -22,11 +22,13 @@ import {
 	FolderInput,
 	Trash2,
 	Download,
+	FileOutput,
 } from 'lucide-react';
 import { useNotification } from '../hooks/useNotification';
 import { useAppData } from '../contexts/AppDataContext';
 import { useDeckOperations } from '../hooks/useDeckOperations';
 import { useExportPack } from '../hooks/useExportPack';
+import { useExportAnki } from '../hooks/useExportAnki';
 import {
 	calculateLearningStrength,
 	getPerDayReviewRate,
@@ -60,6 +62,7 @@ export default function DeckCardsView({ onEditCard, onStartReview }) {
 	} = useDeckOperations();
 	const { showConfirmation, showSuccess, showError } = useNotification();
 	const { exportPack, exporting } = useExportPack();
+	const { exportAnki, exportingAnki } = useExportAnki();
 
 	// 'basic' (front/back) or 'cloze'; kept while the page is open
 	const [newCardType, setNewCardType] = useState('basic');
@@ -567,6 +570,19 @@ export default function DeckCardsView({ onEditCard, onStartReview }) {
 							<Download className="h-5 w-5" />
 							<span className="hidden lg:inline">
 								Export Pack
+							</span>
+						</button>
+						<button
+							onClick={() => exportAnki({ deckId })}
+							disabled={exportingAnki}
+							className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:opacity-50"
+							title="Export this deck to Anki (.apkg), with its review history and due dates"
+						>
+							<FileOutput className="h-5 w-5" />
+							<span className="hidden lg:inline">
+								{exportingAnki
+									? 'Exporting…'
+									: 'Export to Anki'}
 							</span>
 						</button>
 						<button

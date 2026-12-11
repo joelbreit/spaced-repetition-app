@@ -242,6 +242,9 @@ the app can export to Anki and import progress back.
       record it in `scheduler`
 - [ ] `deck.scheduler`: `"elastic"` (default when missing) | `"sm2"` | `"fsrs"`
       (read already; nothing sets it yet)
+- [x] Anki export (`src/services/anki/`, see "Anki export" below): a deck, a
+      folder or everything as an `.apkg` with scheduling and review history
+- [ ] Anki import: progress made in Anki back into the app
 - [ ] Presets, Anki's "deck options": a new synced flat object type
       (`presets`, one more `upsertFlat` in `merge.mjs`). Decks point at one
       with `presetId` (missing = the default preset); Elastic ignores it.
@@ -366,6 +369,52 @@ intact on import.
 
 - Note: no migration. Every new field is optional, and missing ones default
   (Elastic, the default preset) or are seeded as above.
+
+### Anki export
+
+**Export to Anki** (deck page, or the folder browser for a folder or, at the
+top, everything) downloads an `.apkg`. In Anki: File → Import, with "Import
+any learning progress" on, or the cards arrive as new without their history.
+
+- **Package:** a zip of `collection.anki2` (an SQLite database in the
+  schema-11 layout every Anki imports), `media` (`{"0": "name", ...}`) and
+  the numbered media files. Written in the browser with sql.js
+  (`package.js`); the mapping itself is pure (`export.js`).
+- **Decks:** named by folder path, `Folder::Subfolder::Deck` (a `::` inside
+  a name becomes `:`, and repeated names get ` (2)`).
+- **Note types:** "Flashcards" (Front, Back, Add Reverse) and "Flashcards
+  Cloze" (Text, Back Extra), with fixed ids so later exports reuse them.
+  Fields hold the Markdown HTML-escaped with `<br>` line breaks; images are
+  `<img src="{sha256}.{ext}">` so Anki sees them. The templates render the
+  Markdown with `_flashcards-markdown.js` (marked plus `cardScript.js`),
+  shipped in the media; Anki keeps `_` files even though no note names them.
+  Raw HTML shows as text, as in the app; Mermaid and code highlighting don't
+  render in Anki.
+- **Identity:** a note's guid is its `noteId` (or `ankiGuid`). Forward is
+  ord 0, reverse ord 1 (Add Reverse is "y" only when the reverse card is in
+  the export), cloze cN ord N−1. Re-importing the same notes into Anki
+  updates them instead of duplicating them.
+- **Scheduling:** never reviewed → new, in export order. Interval of a day
+  or more → a review card due on the Anki day of `whenDue` (days start at
+  4am). Shorter → learning (relearning if it ever reached a day), one step
+  left, due at `whenDue`. Ease factor: 250%, −20 points per Again and −15
+  per Hard once the card had an interval of a day or more, floor 130%;
+  lapses count those Agains.
+- **Review log:** one revlog row per review, id = its timestamp (bumped by
+  1 ms on a clash). Bad and Missed → Again (1), Effortful → Hard (2), Good →
+  Good (3). Type learn / review / relearn by the interval before the review;
+  `ivl` in days, or negative seconds under a day; `time` capped at 60 s.
+  Catch-up reschedules are Manual rows (type 4, ease 0). Anki's FSRS can
+  compute memory state from these.
+- **Flags and stars:** a flagged card gets Anki's red flag; a note with a
+  starred card gets the tag `marked`.
+- **Left out (with a warning):** cards without their note, basic cards with
+  an empty side, cloze cards whose number is gone.
+
+Checking a package with Anki itself: `export.test.js` writes its sample
+package to `$ANKI_EXPORT_OUT` when set, and Anki's Python package (`pip
+install anki`) can import it into a scratch collection with
+`Collection.import_anki_package()`.
 
 ## v10 (Good is 3)
 

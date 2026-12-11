@@ -45,6 +45,7 @@ User (Browser)
 | `src/contexts/AuthContext.jsx`                          | Cognito auth, token refresh, user state              |
 | `src/services/apiStorage.js`                            | API client (data, sync, reviews, read-aloud)         |
 | `src/services/schedulers/`                              | Schedulers: Elastic now, SM-2 and FSRS planned       |
+| `src/services/anki/`                                    | Export to Anki (.apkg) with review history           |
 | `src/services/cardCalculations.js`                      | Card scheduling state, mastery and burden            |
 | `backend/template.yaml`                                 | SAM template: all backend infrastructure             |
 | `backend/src/functions/flashcards-api/index.mjs`        | Lambda: CRUD for flashcard data                      |

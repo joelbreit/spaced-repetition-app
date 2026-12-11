@@ -139,6 +139,16 @@ checkAPIHealth(); // OPTIONS /data
 readAloudAPI(text, voiceId, engine, { authToken, refreshToken }); // POST /read-aloud (signed-in only)
 ```
 
+### `anki/`
+
+Export to Anki (`useExportAnki()` in `hooks/`, buttons on the deck page and
+the folder browser). `buildAnkiExport(data, { folderId?, deckId? })` in
+`export.js` maps decks, notes, cards and reviews to Anki rows (pure, tested
+in `export.test.js`); `writeAnkiPackage()` in `package.js` writes them with
+sql.js and zips them with fflate; `index.js` loads sql.js, its WebAssembly
+and marked on demand. `cardScript.js` runs inside Anki, not in the app. The
+mapping is in docs/Data.md, "Anki export".
+
 ### `schedulers/`
 
 Each deck picks a scheduler with `deck.scheduler` (missing or unknown =

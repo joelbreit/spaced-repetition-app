@@ -9,6 +9,7 @@ import {
 	Library,
 	Folder,
 	PackageOpen,
+	FileOutput,
 } from 'lucide-react';
 import {
 	DndContext,
@@ -26,6 +27,7 @@ import { useNotification } from '../hooks/useNotification';
 import { useAppData } from '../contexts/AppDataContext';
 import { useDeckOperations } from '../hooks/useDeckOperations';
 import { useExportPack } from '../hooks/useExportPack';
+import { useExportAnki } from '../hooks/useExportAnki';
 import StudyStatistics from './StudyStatistics';
 import SortableContainerItem from './SortableContainerItem';
 import Breadcrumbs from './Breadcrumbs';
@@ -56,6 +58,7 @@ export default function FolderBrowserView({
 	} = useDeckOperations();
 	const { showConfirmation } = useNotification();
 	const { exportPack } = useExportPack();
+	const { exportAnki, exportingAnki } = useExportAnki();
 
 	const [newDeckName, setNewDeckName] = useState('');
 	const [newDeckSymbol, setNewDeckSymbol] = useState(DEFAULT_DECK_ICON);
@@ -463,6 +466,22 @@ export default function FolderBrowserView({
 					>
 						<PackageOpen className="h-5 w-5" />
 						Import Pack
+					</button>
+				)}
+
+				{!showNewFolderForm && !showNewDeckForm && (
+					<button
+						onClick={() => exportAnki(folderId ? { folderId } : {})}
+						disabled={exportingAnki}
+						title={
+							folderId
+								? 'Export this folder to Anki (.apkg), with review history and due dates'
+								: 'Export everything to Anki (.apkg), with review history and due dates'
+						}
+						className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200 disabled:opacity-50"
+					>
+						<FileOutput className="h-5 w-5" />
+						{exportingAnki ? 'Exporting…' : 'Export to Anki'}
 					</button>
 				)}
 			</div>
