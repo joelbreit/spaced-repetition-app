@@ -181,7 +181,7 @@ deck isn't synced: a card that moves or comes back is added at the end.
 					// v4 scheduling state, missing on new cards
 					"interval": 1234567890, // ms, set by the last review, or halved by a catch-up since (v8)
 					"reps": 3, // times reviewed
-					"lapses": 1, // times graded Bad (ease -1)
+					"lapses": 1, // times graded Bad or Missed (Anki's Again) in review: see v11
 					"lastReviewed": 1234567890, // timestamp of the last review
 					"isFlagged": false,
 					"isStarred": false,
@@ -208,6 +208,7 @@ deck isn't synced: a card that moves or comes back is added at the end.
 			"reviewDuration": 1234567890, // v3: ms spent reviewing the card, may be missing
 			"interval": 1234567890, // added later, may be missing
 			"ease": -1 | 1 | 2 | 3 // the grade: Bad, Missed, Effortful, Good (src/services/grades.js)
+			// v11: "kind", "scheduler", "source", and ease 4 (Easy): see v11
 		},
 		{
 			// v8: a catch-up (src/services/catchUp.js) rescheduled the card as if
@@ -259,11 +260,17 @@ the app can export to Anki and import progress back.
       changes whose due date counts
 - [ ] `steps` on cards in (re)learning steps (SM-2 and FSRS share them, as in
       Anki)
-- [ ] `lapses` counts Bad and Missed (both Anki's Again), not just Bad
-- [ ] Reviews record `scheduler` and `kind`. Done for reviews imported from
-      Anki, which also have `source: "anki"` and `reviewId`
-      `anki-<revlog id>`; `ease` 4 (Anki's Easy) is accepted on those only,
-      though there is no button for it
+- [x] `lapses` counts Bad and Missed (both Anki's Again) on a card in
+      review, as Anki counts lapses, not every Bad. Counts stored before stay
+      as they are until the card's state is worked out again
+- [x] Reviews record `kind` (`reviewKind()` in `cardCalculations.js`: learn
+      until the card's interval reaches a day, then review, and relearn
+      when it's back under a day), and `scheduler` when it isn't Elastic.
+      Reviews imported from Anki also have `source: "anki"` and `reviewId`
+      `anki-<revlog id>`
+- [x] `ease` 4 (Easy) is accepted on reviews from Anki or made under SM-2 or
+      FSRS (`scheduler`); no button for it yet. A 4 on a review made here
+      with no `scheduler` is still Good from before v10, and is turned away
 - [x] Optional `note.ankiGuid` (notes first made in Anki), `note.tags` and
       `card.suspended`, so an Anki round trip doesn't drop them (stored and
       exported again; suspended cards aren't skipped in reviews here yet)
@@ -339,7 +346,7 @@ Review log entry:
 	"cardId": "unique-id",
 	"reviewId": "unique-id", // "anki-<revlog id>" when imported from Anki
 	"timestamp": 1234567890,
-	"ease": -1 | 1 | 2 | 3 | 4, // 4 = Anki's Easy: imported only
+	"ease": -1 | 1 | 2 | 3 | 4, // 4 = Easy: from Anki, SM-2 or FSRS only
 	"interval": 691200000,
 	"reviewDuration": 8000,
 	"scheduler": "fsrs", // which algorithm set the interval (missing = elastic)

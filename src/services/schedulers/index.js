@@ -10,13 +10,14 @@
 //              start of a day)
 //   state      optional: the scheduler's own fields for the card, such as
 //              { sm2: { factor } }; written to the card
+//   kind       optional: the review's kind ('learn' | 'review' | 'relearn'),
+//              if the scheduler knows better than the card's interval
 //
 // Every scheduler reviews every card, whichever one the deck uses: each keeps
 // its own state up to date, so switching a deck's scheduler loses nothing.
 // Only the deck's own scheduler sets the interval and due date.
 
-import { getReps } from '../cardCalculations';
-import { EASE } from '../grades';
+import { getReps, isLapse, reviewKind } from '../cardCalculations';
 import elastic from './elastic';
 
 export const SCHEDULERS = {
@@ -71,12 +72,14 @@ export function applyReview(
 	});
 
 	const { interval } = outcome;
+	const kind = outcome.kind ?? reviewKind(card);
 	const review = {
 		reviewId: `${timestamp}-${Math.random().toString(36).slice(2, 11)}`,
 		timestamp,
 		interval,
 		ease,
 		reviewDuration,
+		kind,
 	};
 	// Missing means Elastic, so older reviews need no migration
 	if (active.id !== DEFAULT_SCHEDULER) review.scheduler = active.id;
@@ -88,7 +91,7 @@ export function applyReview(
 		whenDue: outcome.whenDue ?? timestamp + interval,
 		interval,
 		reps: getReps(card) + 1,
-		lapses: (card.lapses ?? 0) + (ease === EASE.BAD ? 1 : 0),
+		lapses: (card.lapses ?? 0) + (isLapse(ease, kind) ? 1 : 0),
 		lastReviewed: timestamp,
 	};
 }

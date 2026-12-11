@@ -25,9 +25,9 @@
 //   (as when editing here). Notes the app deleted since exporting them
 //   aren't brought back.
 
-import { getInterval, MIN_INTERVAL } from '../cardCalculations';
+import { countLapses, getInterval, MIN_INTERVAL } from '../cardCalculations';
 import { clozeOrds } from '../cloze';
-import { EASE, REVIEW_SOURCE_ANKI } from '../grades';
+import { REVIEW_SOURCE_ANKI } from '../grades';
 import { isMediaName } from '../media';
 import { newCardId, newNoteId } from '../notes';
 import { CARD_TYPE, DAY, DAY_START_HOUR, deckPathName, QUEUE } from './export';
@@ -311,7 +311,7 @@ function mergeCard(card, ankiCard, rows, ctx) {
 	if (added.length) next.reviews = reviews;
 	if (added.length || ankiWins) {
 		next.reps = reviews.length;
-		next.lapses = reviews.filter((r) => r.ease === EASE.BAD).length;
+		next.lapses = countLapses({ ...card, reviews });
 	}
 
 	if (ankiWins) {

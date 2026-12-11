@@ -3,6 +3,8 @@ import { EASE } from './grades';
 // 10 seconds
 export const MIN_INTERVAL = 10 * 1000;
 
+const DAY = 24 * 60 * 60 * 1000;
+
 // ============================================
 // Scheduling state
 //
@@ -10,7 +12,8 @@ export const MIN_INTERVAL = 10 * 1000;
 // review history (which lives in a separate review log, see docs/Data.md):
 //   interval      ms, set by the last review
 //   reps          how many times it's been reviewed
-//   lapses        how many of those were graded Bad
+//   lapses        how many of those were lapses: Bad or Missed (Anki's
+//                 Again) on a card in review (see reviewKind)
 //   lastReviewed  timestamp of the last review
 // New cards may have none of these. The fallbacks below read `reviews` for
 // cards saved before these fields existed.
@@ -81,7 +84,7 @@ export function deriveSchedulingState(card) {
 		...card,
 		interval: intervalFromReviews(card),
 		reps: reviews.length,
-		lapses: reviews.filter((r) => r.ease === EASE.BAD).length,
+		lapses: countLapses(card),
 		lastReviewed: reviews[reviews.length - 1].timestamp,
 	};
 }
@@ -141,6 +144,67 @@ export function getInterval(card) {
 	if (reschedule) return reschedule.interval;
 	if (card.interval) return card.interval;
 	return intervalFromReviews(card);
+}
+
+// ============================================
+// Review kinds, as in Anki's review log
+//
+//   learn     a new card, or one that has never had an interval of a day
+//   review    a card with an interval of a day or more
+//   relearn   back under a day after having had one of a day or more
+//
+// A scheduler with learning steps (SM-2, FSRS) says so with `card.steps`.
+// A lapse is Bad or Missed (both Anki's Again) on a card in review.
+// ============================================
+
+export const REVIEW_KIND = {
+	LEARN: 'learn',
+	REVIEW: 'review',
+	RELEARN: 'relearn',
+};
+
+const isAgain = (ease) => ease === EASE.BAD || ease === EASE.MISSED;
+
+export const isLapse = (ease, kind) =>
+	kind === REVIEW_KIND.REVIEW && isAgain(ease);
+
+/** The kind the card's next review will be, from where it is now. */
+export function reviewKind(card) {
+	if (card.steps) {
+		return card.steps.relearning ? REVIEW_KIND.RELEARN : REVIEW_KIND.LEARN;
+	}
+	if (!isReviewed(card)) return REVIEW_KIND.LEARN;
+	if (getInterval(card) >= DAY) return REVIEW_KIND.REVIEW;
+	const graduated = [
+		...(card.reviews || []),
+		...(card.reschedules || []),
+	].some((entry) => entry.interval >= DAY);
+	return graduated ? REVIEW_KIND.RELEARN : REVIEW_KIND.LEARN;
+}
+
+/**
+ * How many lapses the card's history has. A review's kind is its own `kind`
+ * when it has one (reviews from Anki, and from here since kinds were
+ * recorded); else it's worked out from the interval before it.
+ */
+export function countLapses(card) {
+	const entries = [...(card.reviews || []), ...(card.reschedules || [])].sort(
+		(a, b) => a.timestamp - b.timestamp
+	);
+	let previous = null;
+	let lapses = 0;
+	entries.forEach((entry, i) => {
+		if (entry.type !== 'reschedule') {
+			const kind =
+				entry.kind ??
+				(previous >= DAY ? REVIEW_KIND.REVIEW : REVIEW_KIND.LEARN);
+			if (isLapse(entry.ease, kind)) lapses++;
+		}
+		const next = entries[i + 1];
+		if (Number.isFinite(entry.interval)) previous = entry.interval;
+		else if (next) previous = next.timestamp - entry.timestamp;
+	});
+	return lapses;
 }
 
 // How well each grade shows a card was remembered, from 0 to 1. Used for

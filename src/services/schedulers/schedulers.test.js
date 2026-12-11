@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EASE } from '../grades';
-import { MIN_INTERVAL } from '../cardCalculations';
+import { EASE, isValidGrade } from '../grades';
+import { countLapses, MIN_INTERVAL } from '../cardCalculations';
 import { nextInterval } from './elastic';
 import {
 	applyReview,
@@ -11,6 +11,7 @@ import {
 } from '.';
 
 const SECOND = 1000;
+const HOUR = 60 * 60 * SECOND;
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = Date.UTC(2026, 0, 1);
 
@@ -116,12 +117,46 @@ describe('applyReview', () => {
 		expect(review).not.toHaveProperty('scheduler');
 	});
 
-	it('counts Bad as a lapse', () => {
+	it('counts Bad and Missed on a card in review as lapses', () => {
+		[EASE.BAD, EASE.MISSED].forEach((ease) => {
+			const after = applyReview(reviewedCard(DAY, DAY), ease, {
+				timestamp: T0,
+			});
+			expect(after.lapses).toBe(1);
+			expect(after.reviews.at(-1).kind).toBe('review');
+		});
 		const after = applyReview(reviewedCard(DAY, DAY), EASE.BAD, {
 			timestamp: T0,
 		});
-		expect(after.lapses).toBe(1);
 		expect(after.interval).toBe(MIN_INTERVAL);
+		// Still learning: not a lapse, as in Anki
+		const learning = applyReview(reviewedCard(HOUR, HOUR), EASE.BAD, {
+			timestamp: T0,
+		});
+		expect(learning.lapses).toBe(0);
+	});
+
+	it('records whether a review was learning, review or relearning', () => {
+		const kinds = [];
+		let card = { cardId: 'c1' };
+		[
+			[EASE.GOOD, 0],
+			[EASE.GOOD, HOUR],
+			[EASE.GOOD, 2 * DAY], // interval now over a day
+			[EASE.BAD, 10 * DAY], // a lapse
+			[EASE.GOOD, 11 * DAY],
+		].forEach(([ease, at]) => {
+			card = applyReview(card, ease, { timestamp: T0 + at });
+			kinds.push(card.reviews.at(-1).kind);
+		});
+		expect(kinds).toEqual(['learn', 'learn', 'learn', 'review', 'relearn']);
+		expect(card.lapses).toBe(1);
+		// Worked out again from history alone, the count is the same
+		const withoutKinds = card.reviews.map((r) => ({
+			...r,
+			kind: undefined,
+		}));
+		expect(countLapses({ reviews: withoutKinds })).toBe(1);
 	});
 
 	it('follows the four-review example: Good on days 1, 2, 4 and 8', () => {
@@ -158,5 +193,17 @@ describe('gradeIntervals', () => {
 			[EASE.EFFORTFUL]: 8 * DAY,
 			[EASE.GOOD]: 16 * DAY,
 		});
+	});
+});
+
+describe('isValidGrade', () => {
+	it('takes Easy only from Anki, SM-2 or FSRS', () => {
+		expect(isValidGrade({ ease: EASE.GOOD })).toBe(true);
+		expect(isValidGrade({ ease: EASE.EASY, source: 'anki' })).toBe(true);
+		expect(isValidGrade({ ease: EASE.EASY, scheduler: 'sm2' })).toBe(true);
+		expect(isValidGrade({ ease: EASE.EASY, scheduler: 'fsrs' })).toBe(true);
+		// 4 on a review made here under Elastic: Good, from before Good was 3
+		expect(isValidGrade({ ease: EASE.EASY })).toBe(false);
+		expect(isValidGrade({ ease: 0 })).toBe(false);
 	});
 });

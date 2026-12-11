@@ -141,18 +141,21 @@ const isValidReview = (review) =>
 	Number.isFinite(review.timestamp);
 
 // A review's grade is its `ease`: -1 Bad, 1 Missed, 2 Effortful, 3 Good, and
-// 4 Easy on reviews made in Anki (`source: 'anki'`; see
-// src/services/grades.js). Catch-up reschedule entries have no grade. An
+// 4 Easy on reviews made in Anki (`source: 'anki'`) or under SM-2 or FSRS
+// (`scheduler`; see src/services/grades.js). Catch-up reschedule entries have no grade. An
 // app saved before grades were numbers sends a string `result` instead, and
 // is turned away so it can't write old-format grades, as is one from before
-// Good was 3 (it sends 4 on reviews made in the app).
+// Good was 3 (it sends 4, with no `scheduler`, on reviews made in the app).
 const EASES = [-1, 1, 2, 3];
 const EASY = 4;
+const SCHEDULERS_WITH_EASY = ['sm2', 'fsrs'];
 const isValidAddedReview = (review) =>
 	isValidReview(review) &&
 	(review.type === 'reschedule' ||
 		EASES.includes(review.ease) ||
-		(review.ease === EASY && review.source === 'anki'));
+		(review.ease === EASY &&
+			(review.source === 'anki' ||
+				SCHEDULERS_WITH_EASY.includes(review.scheduler))));
 
 // Lambda caps response payloads at 6 MB (after the body is escaped into the
 // proxy envelope). Large datasets blew past that and API Gateway returned
