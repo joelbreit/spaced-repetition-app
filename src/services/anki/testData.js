@@ -150,3 +150,29 @@ export const packageOf = (built, SQL) =>
 		getImage: async () => new Blob([new Uint8Array([137, 80, 78, 71])]),
 		now: NOW,
 	});
+
+/**
+ * The sample data with SM-2 state on three cards: the forward card's ease
+ * risen to 265%, the first cloze card relearning (back to 3 days, ease 210%)
+ * and the misc card on its second learning step.
+ */
+export function withSm2(data) {
+	const changes = {
+		'card-forward': { sm2: { factor: 2.65 } },
+		'card-cloze-1': {
+			steps: { at: 0, relearning: true, days: 3 },
+			sm2: { factor: 2.1 },
+		},
+		'card-misc': { steps: { at: 1 } },
+	};
+	return {
+		...data,
+		decks: data.decks.map((deck) => ({
+			...deck,
+			cards: deck.cards.map((card) => ({
+				...card,
+				...changes[card.cardId],
+			})),
+		})),
+	};
+}

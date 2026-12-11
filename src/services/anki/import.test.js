@@ -12,7 +12,7 @@ import {
 	planAnkiImport,
 } from './import';
 import { readAnkiPackage } from './read';
-import { IMAGE, NOW, packageOf, sampleData } from './testData';
+import { IMAGE, NOW, packageOf, sampleData, withSm2 } from './testData';
 
 // The sample data after a week in Anki: fixtures/trial.py made these from
 // the package export.test.js writes, and wrote down what Anki says about
@@ -200,6 +200,26 @@ describe('planAnkiImport', () => {
 		expect(misc.isFlagged).toBe(true);
 	});
 
+	it('takes the step Anki has a card on, for SM-2', () => {
+		const { data } = plan(appData());
+		const left = (guid, ord) => {
+			const note = col.notes.find((n) => n.guid === guid);
+			return col.cards.find((c) => c.nid === note.id && c.ord === ord)
+				.left;
+		};
+		// Good on a new card: on the second of the two learning steps
+		expect(left('note-basic', 1)).toBe(1);
+		expect(cardOf(data, 'card-reverse').steps).toEqual({ at: 1 });
+		// Again in review: relearning, back to Anki's 3 days after
+		expect(left('note-misc', 0)).toBe(1);
+		expect(cardOf(data, 'card-misc')).toMatchObject({
+			steps: { at: 0, relearning: true, days: 3 },
+			sm2: { factor: 2.3 },
+		});
+		// A review card is in no steps
+		expect(cardOf(data, 'card-forward')).not.toHaveProperty('steps');
+	});
+
 	it('makes a due date set in Anki a catch-up', () => {
 		const before = appData();
 		const { data } = plan(before);
@@ -326,7 +346,8 @@ describe('planAnkiImport', () => {
 	});
 
 	it('changes nothing for a package the app just exported', async () => {
-		const data = appData();
+		// SM-2 state too: steps and ease go out and come back the same
+		const data = withSm2(appData());
 		const zip = await packageOf(
 			buildAnkiExport(data, {}, { now: NOW }),
 			SQL

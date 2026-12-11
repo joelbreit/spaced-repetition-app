@@ -241,11 +241,11 @@ the app can export to Anki and import progress back.
       it; `applyReview()` runs every scheduler on every review and takes the
       interval from the deck's. Reviews by a scheduler other than Elastic
       record it in `scheduler`
-- [ ] `deck.scheduler`: `"elastic"` (default when missing) | `"sm2"` | `"fsrs"`
-      (read already; nothing sets it yet)
+- [x] `deck.scheduler`: `"elastic"` (default, and not stored) | `"sm2"` |
+      `"fsrs"` (not yet), picked with Scheduler on the deck page
+      (`setDeckScheduler`)
 - [x] SM-2 itself (`schedulers/sm2.js`, see "SM-2" below), checked against
-      Anki, and registered: a deck with `scheduler: "sm2"` uses it (nothing
-      in the app sets that yet)
+      Anki, for decks with `scheduler: "sm2"`
 - [x] Anki export (`src/services/anki/`, see "Anki export" below): a deck, a
       folder or everything as an `.apkg` with scheduling and review history
 - [x] Anki import (`src/services/anki/`, see "Anki import" below): reviews,
@@ -281,6 +281,11 @@ the app can export to Anki and import progress back.
 - [x] Optional `note.ankiGuid` (notes first made in Anki), `note.tags` and
       `card.suspended`, so an Anki round trip doesn't drop them (stored and
       exported again; suspended cards aren't skipped in reviews here yet)
+- [ ] Maybe later: bring a card graded into a learning step back within the
+      same session once it's due (as Anki does), instead of in the next one.
+      Sessions are a fixed list today (`OverviewPage.jsx`), so Elastic's
+      10-second Bad cards don't come back either; it matters more for
+      SM-2's 1- and 10-minute steps
 
 ```json
 {
@@ -381,6 +386,11 @@ from `rslib/src/scheduler/states`), including its 32-bit float rounding:
   interval, due at the day's start); relearning (`steps: { at, relearning:
 true, days }`). The ease is `sm2.factor`.
 - **Grades:** Bad and Missed are Again, Effortful Hard, Good Good, Easy Easy.
+  An SM-2 deck's buttons are Anki's four, Missed, Effortful, Good and Easy
+  (keys 1–4 or ← ↓ → ↑ by position): Bad, the same as Missed here, isn't
+  one. Each scheduler names its buttons (`grades`, `gradesFor(deck)`).
+- **In a session,** a card graded into a step isn't shown again (as with
+  Elastic's short intervals): it's due in the next session.
 - **Steps:** Again goes back to the first step; Hard repeats the step (on
   the first, halfway to the second); Good moves on, or graduates to the
   graduating interval (relearning: back to `days`); Easy graduates to the
@@ -410,8 +420,11 @@ true, days }`). The ease is `sm2.factor`.
   shared `interval` and `lastReviewed`, and takes a card out of its steps;
   SM-2 places a card by them as above, with the ease it kept meanwhile.
   `schedulers.test.js` switches a card Elastic → SM-2 → Elastic → SM-2.
+- **Anki round trip:** export and import carry `steps` and `sm2.factor`
+  (see "Anki export" and "Anki import"), so a card in a step stays on it.
 - **Not done:** leeches (Anki's leech threshold) and per-deck options
-  (Anki's defaults are `SM2_DEFAULTS`, until presets).
+  (Anki's defaults are `SM2_DEFAULTS`, until presets; the Anki round trip
+  assumes Anki's default steps too).
 
 `sm2.test.js` compares the next states of 211 cards with Anki's:
 `fixtures/sm2.py` sets up new, learning, review (on time, late, and early in
@@ -458,12 +471,18 @@ any learning progress" on, or the cards arrive as new without their history.
   ord 0, reverse ord 1 (Add Reverse is "y" only when the reverse card is in
   the export), cloze cN ord N−1. Re-importing the same notes into Anki
   updates them instead of duplicating them.
-- **Scheduling:** never reviewed → new, in export order. Interval of a day
+- **Scheduling:** never reviewed → new, in export order. In SM-2's steps
+  (`card.steps`) → the same step in Anki: `left` the steps still to go,
+  and for relearning `ivl` = `steps.days`. Otherwise an interval of a day
   or more → a review card due on the Anki day of `whenDue` (days start at
   4am). Shorter → learning (relearning if it ever reached a day), one step
-  left, due at `whenDue`. Ease factor: 250%, −20 points per Again and −15
-  per Hard once the card had an interval of a day or more, floor 130%;
-  lapses count those Agains.
+  left, due at `whenDue`. Ease factor: the card's SM-2 ease
+  (`sm2.factor`); without one, and on revlog rows, 250%, −20 points per
+  Again and −15 per Hard once the card had an interval of a day or more,
+  floor 130%; lapses count those Agains. Anki, given such a package, gives
+  each button the same next state as `sm2.js` (checked once by importing
+  `withSm2()` test data into Anki: a review card, a learning card and a
+  relearning card).
 - **Review log:** one revlog row per review, id = its timestamp (bumped by
   1 ms on a clash). Bad and Missed → Again (1), Effortful → Hard (2), Good →
   Good (3). Type learn / review / relearn by the interval before the review;
@@ -509,7 +528,9 @@ and "Include media" on, shows what it will change, then applies it.
   or catch-up here, the card takes Anki's state: review cards are due at the
   start (4am, or the package's rollover) of their due day, with `ivl` days as
   the interval; (re)learning cards at their due time, the interval being the
-  time from the last review to then. `sm2.factor` is Anki's factor / 1000;
+  time from the last review to then, and `steps` Anki's step (`left`
+  steps to go; relearning `days` = `ivl`), or none for review and new
+  cards. `sm2.factor` is Anki's factor / 1000;
   `fsrs` is Anki's memory state (`{ s, d, seeded: false }`). If that newest
   row is a "Set due date" or reschedule (revlog type 4 or 5), it also becomes
   a catch-up entry (`source: "anki"`), so it undoes like one. Otherwise the

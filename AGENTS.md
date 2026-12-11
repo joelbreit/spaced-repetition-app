@@ -116,7 +116,7 @@ Each review stores its grade as a number, `ease` (`src/services/grades.js`). Und
 - **Effortful** (`2`): Keep the same interval
 - **Good** (`3`): Double the interval
 
-The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and Easy (4) is only valid on reviews imported from Anki (`source: 'anki'`) or made under SM-2 or FSRS (`scheduler`).
+The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and Easy (4) is only valid on reviews imported from Anki (`source: 'anki'`) or made under SM-2 or FSRS (`scheduler`). SM-2 decks show Anki's four buttons (Missed, Effortful, Good, Easy) instead of Bad to Good.
 
 Card priority during review:
 

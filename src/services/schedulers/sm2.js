@@ -474,6 +474,10 @@ function stepsOf(next) {
 export default {
 	id: 'sm2',
 	label: 'SM-2',
+	description:
+		"Anki's classic: learning steps, then whole-day intervals that grow by each card's ease.",
+	// Anki's buttons: Again, Hard, Good, Easy
+	grades: [EASE.MISSED, EASE.EFFORTFUL, EASE.GOOD, EASE.EASY],
 	/**
 	 * @param {Object} ctx - { now, active, dayStartHour?, options?, fuzz?
 	 *   (default true) }

@@ -23,12 +23,14 @@ import {
 	Trash2,
 	Download,
 	FileOutput,
+	CalendarClock,
 } from 'lucide-react';
 import { useNotification } from '../hooks/useNotification';
 import { useAppData } from '../contexts/AppDataContext';
 import { useDeckOperations } from '../hooks/useDeckOperations';
 import { useExportPack } from '../hooks/useExportPack';
 import { useExportAnki } from '../hooks/useExportAnki';
+import { getScheduler, SCHEDULERS } from '../services/schedulers';
 import {
 	calculateLearningStrength,
 	getPerDayReviewRate,
@@ -57,6 +59,7 @@ export default function DeckCardsView({ onEditCard, onStartReview }) {
 		toggleCardStar,
 		duplicateCardsReversed,
 		moveDeck,
+		setDeckScheduler,
 		moveCards,
 		deleteCards,
 	} = useDeckOperations();
@@ -387,6 +390,16 @@ export default function DeckCardsView({ onEditCard, onStartReview }) {
 		}
 	};
 
+	const handleSchedulerChange = (schedulerId) => {
+		const scheduler = SCHEDULERS[schedulerId];
+		if (!scheduler) return;
+		setDeckScheduler(deckId, schedulerId);
+		showSuccess(
+			`Cards here now come back when ${scheduler.label} says. Every card keeps its progress, and you can switch back any time.`,
+			`${selectedDeck.deckName} uses ${scheduler.label}`
+		);
+	};
+
 	const handleImportCards = async (event) => {
 		const file = event.target.files?.[0];
 		if (!file) {
@@ -585,6 +598,36 @@ export default function DeckCardsView({ onEditCard, onStartReview }) {
 									: 'Export to Anki'}
 							</span>
 						</button>
+						<label
+							className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus-within:ring-2 focus-within:ring-gray-300 cursor-pointer"
+							title={`Scheduler: when this deck's cards come back. ${getScheduler(selectedDeck).description} Switching keeps every card's progress.`}
+						>
+							<CalendarClock className="h-5 w-5 shrink-0" />
+							<span className="sr-only">Scheduler</span>
+							<select
+								value={getScheduler(selectedDeck).id}
+								onChange={(e) =>
+									handleSchedulerChange(e.target.value)
+								}
+								className="bg-transparent font-medium focus:outline-none cursor-pointer"
+							>
+								{Object.values(SCHEDULERS).map((scheduler) => (
+									<option
+										key={scheduler.id}
+										value={scheduler.id}
+										className="bg-white dark:bg-slate-700"
+									>
+										{scheduler.label}
+									</option>
+								))}
+								<option
+									disabled
+									className="bg-white dark:bg-slate-700"
+								>
+									FSRS (coming)
+								</option>
+							</select>
+						</label>
 						<button
 							onClick={() => setShowMoveDialog(true)}
 							className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 font-medium rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"

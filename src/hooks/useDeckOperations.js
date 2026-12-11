@@ -4,6 +4,7 @@ import {
 	DEFAULT_FOLDER_ICON,
 } from '../config/containerIcons';
 import { DEFAULT_CONTAINER_COLOR } from '../config/containerColors';
+import { withScheduler } from '../services/schedulers';
 import {
 	canReverse,
 	deleteCards as deleteCardsFrom,
@@ -73,6 +74,17 @@ export function useDeckOperations() {
 				deck.deckId === deckId
 					? { ...deck, parentFolderId: newParentFolderId }
 					: deck
+			),
+		}));
+	};
+
+	// Every card keeps its progress: each scheduler's state is kept on every
+	// card, so a switch only changes which one sets the next due date
+	const setDeckScheduler = (deckId, schedulerId) => {
+		setAppData((prev) => ({
+			...prev,
+			decks: (prev.decks || []).map((deck) =>
+				deck.deckId === deckId ? withScheduler(deck, schedulerId) : deck
 			),
 		}));
 	};
@@ -363,6 +375,7 @@ export function useDeckOperations() {
 		updateDeck,
 		deleteDeck,
 		moveDeck,
+		setDeckScheduler,
 		reorderDecks,
 		addCard,
 		addClozeNote,

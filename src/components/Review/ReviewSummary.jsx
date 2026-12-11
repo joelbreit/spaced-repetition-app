@@ -18,7 +18,36 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { EASE, EASES, EASE_LABELS } from '../../services/grades';
+import { ALL_EASES, EASE, EASES, EASE_LABELS } from '../../services/grades';
+
+// Each grade's colors in the result distribution
+const SUMMARY_GRADES = [
+	{
+		ease: EASE.BAD,
+		bar: 'bg-red-500',
+		text: 'text-red-600 dark:text-red-400',
+	},
+	{
+		ease: EASE.MISSED,
+		bar: 'bg-orange-500',
+		text: 'text-orange-600 dark:text-orange-400',
+	},
+	{
+		ease: EASE.EFFORTFUL,
+		bar: 'bg-green-500',
+		text: 'text-green-600 dark:text-green-400',
+	},
+	{
+		ease: EASE.GOOD,
+		bar: 'bg-teal-500',
+		text: 'text-teal-600 dark:text-teal-400',
+	},
+	{
+		ease: EASE.EASY,
+		bar: 'bg-sky-500',
+		text: 'text-sky-600 dark:text-sky-400',
+	},
+];
 import {
 	calculateAverageMastery,
 	calculateReviewedCardsBurden,
@@ -117,10 +146,14 @@ export default function ReviewSummary({
 	// Calculate session statistics
 	const totalReviewed = sessionReviews.length;
 	const easeCounts = Object.fromEntries(
-		EASES.map((ease) => [
+		ALL_EASES.map((ease) => [
 			ease,
 			sessionReviews.filter((r) => r.ease === ease).length,
 		])
+	);
+	// Easy (SM-2's fourth button) only when it was given
+	const shownGrades = SUMMARY_GRADES.filter(
+		({ ease }) => EASES.includes(ease) || easeCounts[ease] > 0
 	);
 
 	// Calculate total review time
@@ -177,7 +210,9 @@ export default function ReviewSummary({
 	const burdenChange = metricsAfter.totalBurden - metricsBefore.totalBurden;
 
 	const recallPercent = getPercentage(
-		easeCounts[EASE.EFFORTFUL] + easeCounts[EASE.GOOD]
+		easeCounts[EASE.EFFORTFUL] +
+			easeCounts[EASE.GOOD] +
+			easeCounts[EASE.EASY]
 	);
 	const cardsWord = `card${totalReviewed !== 1 ? 's' : ''}`;
 	const timeText =
@@ -368,110 +403,43 @@ export default function ReviewSummary({
 
 							{/* Visual bar */}
 							<div className="h-4 rounded-full overflow-hidden flex mb-4">
-								{easeCounts[EASE.BAD] > 0 && (
-									<div
-										className="bg-red-500 transition-all duration-500"
-										style={{
-											width: `${getPercentage(
-												easeCounts[EASE.BAD]
-											)}%`,
-										}}
-									/>
-								)}
-								{easeCounts[EASE.MISSED] > 0 && (
-									<div
-										className="bg-orange-500 transition-all duration-500"
-										style={{
-											width: `${getPercentage(
-												easeCounts[EASE.MISSED]
-											)}%`,
-										}}
-									/>
-								)}
-								{easeCounts[EASE.EFFORTFUL] > 0 && (
-									<div
-										className="bg-green-500 transition-all duration-500"
-										style={{
-											width: `${getPercentage(
-												easeCounts[EASE.EFFORTFUL]
-											)}%`,
-										}}
-									/>
-								)}
-								{easeCounts[EASE.GOOD] > 0 && (
-									<div
-										className="bg-teal-500 transition-all duration-500"
-										style={{
-											width: `${getPercentage(
-												easeCounts[EASE.GOOD]
-											)}%`,
-										}}
-									/>
-								)}
+								{shownGrades
+									.filter(({ ease }) => easeCounts[ease] > 0)
+									.map(({ ease, bar }) => (
+										<div
+											key={ease}
+											className={`${bar} transition-all duration-500`}
+											style={{
+												width: `${getPercentage(easeCounts[ease])}%`,
+											}}
+										/>
+									))}
 							</div>
 
 							{/* Legend */}
-							<div className="grid grid-cols-4 gap-2">
-								<div className="text-center">
-									<div className="flex items-center justify-center gap-1.5 mb-1">
-										<div className="w-3 h-3 rounded-full bg-red-500" />
-										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{EASE_LABELS[EASE.BAD]}
-										</span>
+							<div
+								className={`grid gap-2 ${shownGrades.length > 4 ? 'grid-cols-5' : 'grid-cols-4'}`}
+							>
+								{shownGrades.map(({ ease, bar, text }) => (
+									<div key={ease} className="text-center">
+										<div className="flex items-center justify-center gap-1.5 mb-1">
+											<div
+												className={`w-3 h-3 rounded-full ${bar}`}
+											/>
+											<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+												{EASE_LABELS[ease]}
+											</span>
+										</div>
+										<div
+											className={`text-lg font-bold ${text}`}
+										>
+											{easeCounts[ease]}
+										</div>
+										<div className="text-xs text-gray-500">
+											{getPercentage(easeCounts[ease])}%
+										</div>
 									</div>
-									<div className="text-lg font-bold text-red-600 dark:text-red-400">
-										{easeCounts[EASE.BAD]}
-									</div>
-									<div className="text-xs text-gray-500">
-										{getPercentage(easeCounts[EASE.BAD])}%
-									</div>
-								</div>
-								<div className="text-center">
-									<div className="flex items-center justify-center gap-1.5 mb-1">
-										<div className="w-3 h-3 rounded-full bg-orange-500" />
-										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{EASE_LABELS[EASE.MISSED]}
-										</span>
-									</div>
-									<div className="text-lg font-bold text-orange-600 dark:text-orange-400">
-										{easeCounts[EASE.MISSED]}
-									</div>
-									<div className="text-xs text-gray-500">
-										{getPercentage(easeCounts[EASE.MISSED])}
-										%
-									</div>
-								</div>
-								<div className="text-center">
-									<div className="flex items-center justify-center gap-1.5 mb-1">
-										<div className="w-3 h-3 rounded-full bg-green-500" />
-										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{EASE_LABELS[EASE.EFFORTFUL]}
-										</span>
-									</div>
-									<div className="text-lg font-bold text-green-600 dark:text-green-400">
-										{easeCounts[EASE.EFFORTFUL]}
-									</div>
-									<div className="text-xs text-gray-500">
-										{getPercentage(
-											easeCounts[EASE.EFFORTFUL]
-										)}
-										%
-									</div>
-								</div>
-								<div className="text-center">
-									<div className="flex items-center justify-center gap-1.5 mb-1">
-										<div className="w-3 h-3 rounded-full bg-teal-500" />
-										<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-											{EASE_LABELS[EASE.GOOD]}
-										</span>
-									</div>
-									<div className="text-lg font-bold text-teal-600 dark:text-teal-400">
-										{easeCounts[EASE.GOOD]}
-									</div>
-									<div className="text-xs text-gray-500">
-										{getPercentage(easeCounts[EASE.GOOD])}%
-									</div>
-								</div>
+								))}
 							</div>
 						</div>
 					)}

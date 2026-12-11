@@ -13,14 +13,18 @@
 //   (cardScript.js). Images become <img src="{name}"> so Anki sees them.
 //   The note's guid is its noteId, so a later import can match it.
 // - Cards: forward is ord 0 and reverse ord 1; cloze card cN is ord N-1.
-//   Never reviewed: new. Interval of a day or more: a review card due on
-//   the day of its due date. Shorter: in (re)learning, due at its due time.
+//   Never reviewed: new. In SM-2's learning or relearning steps
+//   (`card.steps`): the same step in Anki. Otherwise, an interval of a day
+//   or more: a review card due on the day of its due date. Shorter: in
+//   (re)learning with one step left, due at its due time.
 //   Starred cards' notes get the tag "marked"; flagged cards Anki's red flag.
 // - Reviews: one revlog row each, its id the review's timestamp. Bad and
 //   Missed are Again (1), Effortful Hard (2), Good Good (3). Catch-up
-//   reschedules are "Manual" rows. Easy (reviewed in Anki, imported) is Easy. The ease factor Anki needs is worked out
-//   from the grades: 250%, -20 points per Again and -15 per Hard once the
-//   card has an interval of a day or more, never below 130%.
+//   reschedules are "Manual" rows. Easy (from SM-2, or reviewed in Anki and
+//   imported) is Easy. The card's ease factor is its SM-2 ease
+//   (`card.sm2.factor`); for a card without one, and on each revlog row,
+//   it's worked out from the grades: 250%, -20 points per Again and -15 per
+//   Hard once the card has an interval of a day or more, never below 130%.
 //
 // Anki days start at DAY_START_HOUR local time; day numbers count from the
 // collection's creation (`crt`), set to the start of the earliest day the
@@ -29,6 +33,7 @@
 import { getInterval, isReviewed } from '../cardCalculations';
 import { clozeOrds } from '../cloze';
 import { EASE } from '../grades';
+import { MIN_EASE, SM2_DEFAULTS } from '../schedulers/sm2';
 
 export const DAY_START_HOUR = 4;
 export const DAY = 24 * 60 * 60 * 1000;
@@ -251,6 +256,39 @@ export function ankiScheduling(card, { crt, now, newPosition }) {
 
 	const interval = getInterval(card);
 	const whenDue = card.whenDue ?? now;
+	const endOfToday = crt + (dayNumber(now) + 1) * DAY;
+	const dueToday = whenDue < endOfToday;
+	const learningDue = {
+		queue: dueToday ? QUEUE.LEARN : QUEUE.DAY_LEARN,
+		due: dueToday ? Math.floor(whenDue / 1000) : dayNumber(whenDue),
+	};
+	// Its SM-2 ease, which went on after the history (or came from Anki)
+	const ease =
+		card.sm2?.factor >= MIN_EASE
+			? Math.round(card.sm2.factor * 1000)
+			: factor;
+
+	// In SM-2's steps: the same step in Anki, whose `left` counts the steps
+	// still to go (of Anki's default steps, which are the app's until
+	// presets). A relearning card's `ivl` is the interval it goes back to
+	if (card.steps) {
+		const relearning = !!card.steps.relearning;
+		const steps = relearning
+			? SM2_DEFAULTS.relearnSteps
+			: SM2_DEFAULTS.learnSteps;
+		return {
+			card: {
+				...base,
+				type: relearning ? CARD_TYPE.RELEARN : CARD_TYPE.LEARN,
+				...learningDue,
+				ivl: relearning ? Math.max(card.steps.days ?? 1, 1) : 0,
+				factor: relearning ? ease : 0,
+				left: Math.max(steps.length - (card.steps.at ?? 0), 1),
+			},
+			revlog,
+		};
+	}
+
 	if (interval >= DAY) {
 		return {
 			card: {
@@ -259,23 +297,20 @@ export function ankiScheduling(card, { crt, now, newPosition }) {
 				queue: QUEUE.REVIEW,
 				due: dayNumber(whenDue),
 				ivl: ankiInterval(interval),
-				factor,
+				factor: ease,
 			},
 			revlog,
 		};
 	}
 
 	// Under a day: one learning step left, so Good graduates it
-	const endOfToday = crt + (dayNumber(now) + 1) * DAY;
-	const dueToday = whenDue < endOfToday;
 	return {
 		card: {
 			...base,
 			type: graduated ? CARD_TYPE.RELEARN : CARD_TYPE.LEARN,
-			queue: dueToday ? QUEUE.LEARN : QUEUE.DAY_LEARN,
-			due: dueToday ? Math.floor(whenDue / 1000) : dayNumber(whenDue),
+			...learningDue,
 			ivl: graduated ? 1 : 0,
-			factor: graduated ? factor : STARTING_FACTOR,
+			factor: graduated ? ease : STARTING_FACTOR,
 			left: 1001,
 		},
 		revlog,

@@ -31,7 +31,11 @@ import {
 	formatIntervalShort,
 	prettyPrintInterval,
 } from '../../services/cardCalculations';
-import { applyReview, gradeIntervals } from '../../services/schedulers';
+import {
+	applyReview,
+	gradeIntervals,
+	gradesFor,
+} from '../../services/schedulers';
 import { useAppData } from '../../contexts/AppDataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { readAloudAPI } from '../../services/apiStorage';
@@ -42,40 +46,46 @@ import {
 	saveReviewSettings,
 } from '../../services/reviewSettings';
 
-const GRADES = [
-	{
-		ease: EASE.BAD,
-		label: EASE_LABELS[EASE.BAD],
-		hint: '←',
+// How each grade's button looks. Which grades are buttons depends on the
+// deck's scheduler (gradesFor): Elastic has Bad to Good, SM-2 Anki's four,
+// Missed to Easy
+const GRADE_STYLES = {
+	[EASE.BAD]: {
 		button: 'bg-red-500 hover:bg-red-600 focus:ring-red-500',
 		selected: 'ring-red-300 dark:ring-red-400',
 	},
-	{
-		ease: EASE.MISSED,
-		label: EASE_LABELS[EASE.MISSED],
-		hint: '↓',
+	[EASE.MISSED]: {
 		button: 'bg-orange-500 hover:bg-orange-600 focus:ring-orange-500',
 		selected: 'ring-orange-300 dark:ring-orange-400',
 	},
-	{
-		ease: EASE.EFFORTFUL,
-		label: EASE_LABELS[EASE.EFFORTFUL],
-		hint: '→',
+	[EASE.EFFORTFUL]: {
 		button: 'bg-green-500 hover:bg-green-600 focus:ring-green-500',
 		selected: 'ring-green-300 dark:ring-green-400',
 	},
-	{
-		ease: EASE.GOOD,
-		label: EASE_LABELS[EASE.GOOD],
-		hint: '↑',
+	[EASE.GOOD]: {
 		button: 'bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 focus:ring-teal-500',
 		selected: 'ring-teal-300 dark:ring-teal-400',
 	},
-];
+	[EASE.EASY]: {
+		button: 'bg-sky-500 hover:bg-sky-600 focus:ring-sky-500',
+		selected: 'ring-sky-300 dark:ring-sky-400',
+	},
+};
 
-const GRADE_LABELS = Object.fromEntries(
-	GRADES.map(({ ease, label }) => [ease, label])
-);
+// Arrow keys (existing muscle memory) plus 1-4 for the buttons left to
+// right (the Anki convention). The keys are button positions, not the
+// stored ease numbers.
+const POSITION_HINTS = ['←', '↓', '→', '↑'];
+const POSITION_KEYS = {
+	ArrowLeft: 0,
+	1: 0,
+	ArrowDown: 1,
+	2: 1,
+	ArrowRight: 2,
+	3: 2,
+	ArrowUp: 3,
+	4: 3,
+};
 
 // Color + height double-encode each grade so similar hues (red/orange,
 // green/teal) stay distinguishable; the row reads like a tiny sparkline
@@ -92,20 +102,6 @@ const RECENT_GRADE_COUNT = 5;
 // Show Answer sits where the grade buttons appear, so ignore
 // grade taps this soon after the answer shows (a double tap)
 const GRADE_TAP_GUARD_MS = 400;
-
-// Arrow keys (existing muscle memory) plus 1-4 for the buttons left to
-// right (the Anki convention). The keys are button positions, not the
-// stored ease numbers.
-const GRADE_KEYS = {
-	ArrowLeft: EASE.BAD,
-	1: EASE.BAD,
-	ArrowDown: EASE.MISSED,
-	2: EASE.MISSED,
-	ArrowRight: EASE.EFFORTFUL,
-	3: EASE.EFFORTFUL,
-	ArrowUp: EASE.GOOD,
-	4: EASE.GOOD,
-};
 
 // Skip link picks up the color of the section it moves on to
 const SKIP_HOVER_COLORS = {
@@ -149,6 +145,14 @@ export default function CardReviewView({
 		sourceDeck ??
 		appData.decks?.find((d) => d.deckId === deck.deckId) ??
 		deck;
+	// The buttons: the deck's scheduler's grades, left to right
+	const gradeEases = gradesFor(cardDeck);
+	const grades = gradeEases.map((ease, i) => ({
+		ease,
+		label: EASE_LABELS[ease],
+		hint: POSITION_HINTS[i],
+		...GRADE_STYLES[ease],
+	}));
 	const displayDeckName = sourceDeck?.deckName || deck.deckName;
 	const displayDeckSymbol = sourceDeck?.deckSymbol || deck.deckSymbol;
 	const displayDeckColor = sourceDeck?.deckColor || deck.deckColor;
@@ -631,7 +635,7 @@ export default function CardReviewView({
 			}
 
 			// Grades only count once the answer has been seen
-			const ease = GRADE_KEYS[event.key];
+			const ease = gradeEases[POSITION_KEYS[event.key]];
 			if (ease !== undefined && hasBeenFlipped) {
 				event.preventDefault();
 				handleReview(ease);
@@ -644,6 +648,7 @@ export default function CardReviewView({
 		};
 	}, [
 		currentCard,
+		gradeEases,
 		hasBeenFlipped,
 		animationResult,
 		handleReadAloud,
@@ -746,11 +751,7 @@ export default function CardReviewView({
 	};
 
 	// What each grade would schedule, shown on the buttons before choosing
-	const previewIntervals = gradeIntervals(
-		currentCard,
-		cardDeck,
-		GRADES.map(({ ease }) => ease)
-	);
+	const previewIntervals = gradeIntervals(currentCard, cardDeck, gradeEases);
 
 	// Last few grades as bars, oldest to newest
 	const recentReviews = reviews.slice(-RECENT_GRADE_COUNT);
@@ -758,7 +759,7 @@ export default function CardReviewView({
 		<span
 			className="flex h-3 items-end gap-0.5"
 			title={`Last ${recentReviews.length === 1 ? 'grade' : `${recentReviews.length} grades`}: ${recentReviews
-				.map((r) => GRADE_LABELS[r.ease] ?? r.ease)
+				.map((r) => EASE_LABELS[r.ease] ?? r.ease)
 				.join(', ')}`}
 		>
 			{recentReviews.map((r, i) => (
@@ -924,7 +925,7 @@ export default function CardReviewView({
 					{hasBeenFlipped ? (
 						<div>
 							<div className="grid grid-cols-4 gap-2 sm:gap-4 compact:gap-2">
-								{GRADES.map((grade) => (
+								{grades.map((grade) => (
 									<button
 										key={grade.ease}
 										onClick={() => {
@@ -1073,6 +1074,7 @@ export default function CardReviewView({
 			/>
 
 			<KeyboardShortcutsModal
+				grades={grades}
 				isOpen={showShortcuts}
 				onClose={() => setShowShortcuts(false)}
 			/>

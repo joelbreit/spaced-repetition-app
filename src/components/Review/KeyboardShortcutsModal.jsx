@@ -1,15 +1,15 @@
 import { X, Keyboard } from 'lucide-react';
-import { EASE, EASE_LABELS } from '../../services/grades';
-
-const SHORTCUT_GROUPS = [
+// `grades` are the current card's buttons, left to right, each with its
+// arrow key as `hint`; the number keys follow the same order
+const shortcutGroups = (grades) => [
 	{
 		title: 'Reviewing',
 		shortcuts: [
 			{ keys: ['Enter'], description: 'Flip card' },
-			{ keys: ['←', '1'], description: EASE_LABELS[EASE.BAD] },
-			{ keys: ['↓', '2'], description: EASE_LABELS[EASE.MISSED] },
-			{ keys: ['→', '3'], description: EASE_LABELS[EASE.EFFORTFUL] },
-			{ keys: ['↑', '4'], description: EASE_LABELS[EASE.GOOD] },
+			...grades.map((grade, i) => ({
+				keys: [grade.hint, String(i + 1)],
+				description: grade.label,
+			})),
 			{ keys: ['Z'], description: 'Undo last review' },
 		],
 	},
@@ -41,7 +41,11 @@ export function Kbd({ children, className = '' }) {
 	);
 }
 
-export default function KeyboardShortcutsModal({ isOpen, onClose }) {
+export default function KeyboardShortcutsModal({
+	grades = [],
+	isOpen,
+	onClose,
+}) {
 	if (!isOpen) return null;
 
 	return (
@@ -76,7 +80,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
 					</button>
 				</div>
 				<div className="px-6 py-4 space-y-5">
-					{SHORTCUT_GROUPS.map((group) => (
+					{shortcutGroups(grades).map((group) => (
 						<div key={group.title}>
 							<h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
 								{group.title}

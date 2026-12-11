@@ -40,7 +40,7 @@ Key files:
 
 - `src/contexts/AppDataContext.jsx` - Central data state, auto-sync with 10s debounce
 - `src/contexts/AuthContext.jsx` - Cognito auth, token refresh every 45 min
-- `src/services/schedulers/` - Schedulers (Elastic in use; SM-2 in `sm2.js`, checked against Anki and used by decks with `scheduler: 'sm2'`, though nothing sets that yet; FSRS planned, docs/Data.md v11): `applyReview()` grades a card with its deck's scheduler (`deck.scheduler`, missing = Elastic) and keeps every scheduler's own state on the card up to date
+- `src/services/schedulers/` - Schedulers (Elastic in use; SM-2 in `sm2.js`, checked against Anki, picked per deck with Scheduler on the deck page; FSRS planned, docs/Data.md v11): `applyReview()` grades a card with its deck's scheduler (`deck.scheduler`, missing = Elastic) and keeps every scheduler's own state on the card up to date
 - `src/services/cardCalculations.js` - Card scheduling state, mastery and burden
 - `src/services/apiStorage.js` - API client (`/data` GET, `/sync` POST, `/reviews` GET/POST)
 - `src/services/sync.js` + `backend/.../merge.mjs` - Saves merge object by object across devices (`updatedAt`, graves, `rev`/`usn`)
@@ -99,6 +99,6 @@ Each review stores its grade as a number, `ease` (constants `EASE` in `src/servi
 - **Effortful** (`2`): 1x previous interval
 - **Good** (`3`): 2x previous interval
 
-The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and Easy (4) is only valid on reviews imported from Anki (`source: 'anki'`) or made under SM-2 or FSRS (`scheduler`), and Elastic treats it as Good. Each review also records its `kind` (learn, review or relearn), and `lapses` counts Bad or Missed on a card in review. Labels come from `EASE_LABELS` and can change without migrating data. Data with any other grade (such as an old string `result`, or `4` on a review made here, from before Good was 3) isn't imported, and the API rejects it.
+The numbers mean what they do in Anki's review log (Again 1, Hard 2, Good 3, Easy 4); Bad has no Anki counterpart, and Easy (4) is only valid on reviews imported from Anki (`source: 'anki'`) or made under SM-2 or FSRS (`scheduler`), and Elastic treats it as Good. Buttons depend on the deck's scheduler (`gradesFor`): Elastic has Bad, Missed, Effortful and Good; SM-2 has Anki's four, Missed, Effortful, Good and Easy. Each review also records its `kind` (learn, review or relearn), and `lapses` counts Bad or Missed on a card in review. Labels come from `EASE_LABELS` and can change without migrating data. Data with any other grade (such as an old string `result`, or `4` on a review made here, from before Good was 3) isn't imported, and the API rejects it.
 
 Review priority: Overdue → New (random) → Future (soonest first)

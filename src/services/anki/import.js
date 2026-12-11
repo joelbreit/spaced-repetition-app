@@ -28,6 +28,7 @@
 import { countLapses, getInterval, MIN_INTERVAL } from '../cardCalculations';
 import { clozeOrds } from '../cloze';
 import { REVIEW_SOURCE_ANKI } from '../grades';
+import { SM2_DEFAULTS } from '../schedulers/sm2';
 import { isMediaName } from '../media';
 import { newCardId, newNoteId } from '../notes';
 import { CARD_TYPE, DAY, DAY_START_HOUR, deckPathName, QUEUE } from './export';
@@ -273,6 +274,27 @@ function ankiSchedule(ankiCard, { dayStart, lastReviewed, now }) {
 	};
 }
 
+// Anki's step position, as `card.steps`: `left` counts the steps still to
+// go (any thousands are an old count for today), of Anki's default steps,
+// which are the app's until presets. A relearning card's `ivl` is the
+// interval it goes back to. Null for a card in no steps
+function stepsOf(ankiCard) {
+	const remaining = ankiCard.left % 1000;
+	if (ankiCard.type === CARD_TYPE.LEARN) {
+		return {
+			at: Math.max(SM2_DEFAULTS.learnSteps.length - remaining, 0),
+		};
+	}
+	if (ankiCard.type === CARD_TYPE.RELEARN) {
+		return {
+			at: Math.max(SM2_DEFAULTS.relearnSteps.length - remaining, 0),
+			relearning: true,
+			days: Math.max(ankiCard.ivl, 1),
+		};
+	}
+	return null;
+}
+
 const memoryOf = (ankiCard) => {
 	const { s, d } = ankiCard.data || {};
 	return Number.isFinite(s) && Number.isFinite(d)
@@ -355,6 +377,9 @@ function mergeCard(card, ankiCard, rows, ctx) {
 				];
 			}
 		}
+		const steps = stepsOf(ankiCard);
+		if (steps) next.steps = steps;
+		else delete next.steps;
 		if (ankiCard.factor > 0) next.sm2 = { factor: ankiCard.factor / 1000 };
 		const memory = memoryOf(ankiCard);
 		if (memory) next.fsrs = memory;

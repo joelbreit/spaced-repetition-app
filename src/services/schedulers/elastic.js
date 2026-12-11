@@ -10,7 +10,7 @@
 // `lastReviewed` are all it reads. It has no learning steps, so as a deck's
 // scheduler it takes a card out of any it was in under SM-2 or FSRS.
 
-import { EASE } from '../grades';
+import { EASE, EASES } from '../grades';
 import {
 	getInterval,
 	getLastReviewed,
@@ -56,6 +56,9 @@ export function nextInterval(ease, card, now = Date.now()) {
 export default {
 	id: 'elastic',
 	label: 'Elastic',
+	description:
+		"The app's own: each grade scales the interval, measured against the time that actually passed.",
+	grades: EASES,
 	review: (card, ease, { now, active }) =>
 		active
 			? {

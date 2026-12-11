@@ -17,7 +17,7 @@ import {
 	toField,
 } from './export';
 import { CARD_SCRIPT_NAME, plainField } from './package';
-import { IMAGE, NOW, packageOf, sampleData, T0 } from './testData';
+import { IMAGE, NOW, packageOf, sampleData, T0, withSm2 } from './testData';
 
 const cardFor = (built, cardIndex) => built.cards[cardIndex];
 
@@ -124,6 +124,41 @@ describe('buildAnkiExport', () => {
 			factor: 1950,
 			lapses: 2,
 			reps: 5,
+		});
+	});
+
+	it('puts SM-2 steps and ease into Anki as they are', () => {
+		const sm2 = buildAnkiExport(withSm2(data), {}, { now: NOW });
+		// In export order: forward, reverse, cloze 1, cloze 2, misc
+		const byId = (cardId) =>
+			sm2.cards[
+				[
+					'card-forward',
+					'card-reverse',
+					'card-cloze-1',
+					'card-cloze-2',
+					'card-misc',
+				].indexOf(cardId)
+			];
+		expect(byId('card-forward')).toMatchObject({
+			type: CARD_TYPE.REVIEW,
+			factor: 2650,
+		});
+		// Relearning: ivl is the interval it goes back to; one step to go
+		expect(byId('card-cloze-1')).toMatchObject({
+			type: CARD_TYPE.RELEARN,
+			queue: QUEUE.LEARN,
+			ivl: 3,
+			factor: 2100,
+			left: 1,
+		});
+		// The second of Anki's two learning steps, due tomorrow
+		expect(byId('card-misc')).toMatchObject({
+			type: CARD_TYPE.LEARN,
+			queue: QUEUE.DAY_LEARN,
+			ivl: 0,
+			factor: 0,
+			left: 1,
 		});
 	});
 

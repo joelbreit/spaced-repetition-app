@@ -161,9 +161,10 @@ see docs/Data.md, "Anki import").
 ### `schedulers/`
 
 Each deck picks a scheduler with `deck.scheduler` (missing or unknown =
-Elastic; `"sm2"` is SM-2, though nothing in the app sets it yet; FSRS is
+Elastic; `"sm2"` is SM-2, picked with Scheduler on the deck page; FSRS is
 planned, see docs/Data.md v11). A scheduler is
-`{ id, label, review(card, ease, { now, active }) }`. As the deck's own
+`{ id, label, description, grades, review(card, ease, { now, active }) }`;
+`grades` are its buttons, left to right (`gradesFor(deck)`). As the deck's own
 (`active`) it returns `{ interval, whenDue?, kind?, state? }`, `state` being
 the fields it sets (its own, e.g. `sm2`, and `steps`; undefined removes
 one). Every scheduler reviews every card so its state stays current: the
@@ -343,8 +344,9 @@ Uses `@dnd-kit` for reordering:
 In review mode (`CardReviewView.jsx`):
 
 - `Space` / `Enter`: Flip card or select "Effortful"
-- `1-4`: Select Bad/Missed/Effortful/Good (button positions, not the stored `ease` numbers)
-- `Arrow keys`: Navigate results
+- `1-4` or `← ↓ → ↑`: the grade buttons left to right (positions, not the
+  stored `ease` numbers): Bad/Missed/Effortful/Good, or on SM-2 decks
+  Missed/Effortful/Good/Easy
 
 ## Error Handling
 

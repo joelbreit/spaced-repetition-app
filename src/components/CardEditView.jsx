@@ -15,6 +15,30 @@ import PreviewToggle from './PreviewToggle';
 import { useShowPreview } from '../hooks/useShowPreview';
 import { clozeOrds } from '../services/cloze';
 import { EASE, EASE_LABELS } from '../services/grades';
+import { prettyPrintInterval } from '../services/cardCalculations';
+import { getScheduler, SCHEDULERS } from '../services/schedulers';
+import sm2 from '../services/schedulers/sm2';
+
+// What a review's `kind` means, for its history line
+const KIND_LABELS = {
+	learn: 'learning',
+	relearn: 'relearning',
+	filtered: 'filtered deck',
+};
+
+// Where a card is under SM-2: its ease, and its step if it's in one
+function sm2Status(card) {
+	if (!card) return null;
+	const parts = [];
+	if (card.sm2?.factor) {
+		parts.push(`Ease ${Math.round(card.sm2.factor * 100)}%`);
+	}
+	if (card.steps) {
+		const steps = card.steps.relearning ? 'Relearning' : 'Learning';
+		parts.push(`${steps}, step ${(card.steps.at ?? 0) + 1}`);
+	}
+	return parts.join(' · ') || null;
+}
 
 export default function CardEditView({
 	appData,
@@ -135,6 +159,12 @@ export default function CardEditView({
 			minute: '2-digit',
 		});
 	};
+
+	// The card as saved, for its scheduling (the form holds the text)
+	const savedDeck = appData.decks.find((d) => d.deckId === deckId);
+	const savedCard = savedDeck?.cards.find((c) => c.cardId === cardId);
+	const status =
+		getScheduler(savedDeck).id === sm2.id ? sm2Status(savedCard) : null;
 
 	const formatReviewDuration = (duration) => {
 		if (!duration) return 'N/A';
@@ -291,6 +321,11 @@ export default function CardEditView({
 														? 's'
 														: ''}
 												</span>
+												{status && (
+													<span className="text-xs text-gray-500 dark:text-slate-400">
+														{status}
+													</span>
+												)}
 											</div>
 											{showReviews ? (
 												<ChevronUp className="h-4 w-4 text-gray-500 dark:text-slate-400" />
@@ -343,14 +378,39 @@ export default function CardEditView({
 																				{review.interval && (
 																					<span>
 																						Interval:{' '}
-																						{Math.floor(
-																							review.interval /
-																								(1000 *
-																									60 *
-																									60 *
-																									24)
-																						)}{' '}
-																						days
+																						{prettyPrintInterval(
+																							review.interval
+																						)}
+																					</span>
+																				)}
+																				{(KIND_LABELS[
+																					review
+																						.kind
+																				] ||
+																					review.scheduler ||
+																					review.source) && (
+																					<span>
+																						{[
+																							KIND_LABELS[
+																								review
+																									.kind
+																							],
+																							SCHEDULERS[
+																								review
+																									.scheduler
+																							]
+																								?.label,
+																							review.source ===
+																							'anki'
+																								? 'in Anki'
+																								: null,
+																						]
+																							.filter(
+																								Boolean
+																							)
+																							.join(
+																								', '
+																							)}
 																					</span>
 																				)}
 																			</div>

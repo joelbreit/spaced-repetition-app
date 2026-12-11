@@ -2,7 +2,8 @@
 // `deck.scheduler` (docs/Data.md, v11); a deck without one, or with one this
 // version doesn't know, uses Elastic.
 //
-// A scheduler is { id, label, review(card, ease, ctx) }, where ctx is
+// A scheduler is { id, label, description, grades, review(card, ease, ctx) }:
+// `grades` are its buttons, left to right. ctx is
 // { now, active }: `active` is whether it's the deck's own scheduler. As the
 // deck's own, review returns:
 //
@@ -33,6 +34,22 @@ export const DEFAULT_SCHEDULER = elastic.id;
 
 export function getScheduler(deck) {
 	return SCHEDULERS[deck?.scheduler] ?? SCHEDULERS[DEFAULT_SCHEDULER];
+}
+
+/** The grade buttons for cards in this deck, left to right. */
+export function gradesFor(deck) {
+	return getScheduler(deck).grades;
+}
+
+/**
+ * The deck with this scheduler. The default isn't stored: a deck without
+ * one uses it.
+ */
+export function withScheduler(deck, schedulerId) {
+	const { scheduler: _old, ...rest } = deck;
+	return schedulerId === DEFAULT_SCHEDULER
+		? rest
+		: { ...rest, scheduler: schedulerId };
 }
 
 /**
