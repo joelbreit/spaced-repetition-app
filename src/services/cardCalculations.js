@@ -168,6 +168,13 @@ const isAgain = (ease) => ease === EASE.BAD || ease === EASE.MISSED;
 export const isLapse = (ease, kind) =>
 	kind === REVIEW_KIND.REVIEW && isAgain(ease);
 
+/** Whether the card has ever had an interval of a day or more. */
+export function hasGraduated(card) {
+	return [...(card.reviews || []), ...(card.reschedules || [])].some(
+		(entry) => entry.interval >= DAY
+	);
+}
+
 /** The kind the card's next review will be, from where it is now. */
 export function reviewKind(card) {
 	if (card.steps) {
@@ -175,36 +182,39 @@ export function reviewKind(card) {
 	}
 	if (!isReviewed(card)) return REVIEW_KIND.LEARN;
 	if (getInterval(card) >= DAY) return REVIEW_KIND.REVIEW;
-	const graduated = [
-		...(card.reviews || []),
-		...(card.reschedules || []),
-	].some((entry) => entry.interval >= DAY);
-	return graduated ? REVIEW_KIND.RELEARN : REVIEW_KIND.LEARN;
+	return hasGraduated(card) ? REVIEW_KIND.RELEARN : REVIEW_KIND.LEARN;
 }
 
 /**
- * How many lapses the card's history has. A review's kind is its own `kind`
- * when it has one (reviews from Anki, and from here since kinds were
- * recorded); else it's worked out from the interval before it.
+ * The card's reviews, oldest first, each with its `kind`: its own when it
+ * has one (reviews from Anki, and from here since kinds were recorded),
+ * else review or learn by the interval before it.
  */
-export function countLapses(card) {
+export function reviewsWithKinds(card) {
 	const entries = [...(card.reviews || []), ...(card.reschedules || [])].sort(
 		(a, b) => a.timestamp - b.timestamp
 	);
 	let previous = null;
-	let lapses = 0;
+	const reviews = [];
 	entries.forEach((entry, i) => {
 		if (entry.type !== 'reschedule') {
-			const kind =
-				entry.kind ??
-				(previous >= DAY ? REVIEW_KIND.REVIEW : REVIEW_KIND.LEARN);
-			if (isLapse(entry.ease, kind)) lapses++;
+			reviews.push({
+				...entry,
+				kind:
+					entry.kind ??
+					(previous >= DAY ? REVIEW_KIND.REVIEW : REVIEW_KIND.LEARN),
+			});
 		}
 		const next = entries[i + 1];
 		if (Number.isFinite(entry.interval)) previous = entry.interval;
 		else if (next) previous = next.timestamp - entry.timestamp;
 	});
-	return lapses;
+	return reviews;
+}
+
+/** How many lapses the card's history has. */
+export function countLapses(card) {
+	return reviewsWithKinds(card).filter((r) => isLapse(r.ease, r.kind)).length;
 }
 
 // How well each grade shows a card was remembered, from 0 to 1. Used for

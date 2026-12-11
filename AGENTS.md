@@ -44,7 +44,7 @@ User (Browser)
 | `src/contexts/AppDataContext.jsx`                       | Central data state, load and sync logic              |
 | `src/contexts/AuthContext.jsx`                          | Cognito auth, token refresh, user state              |
 | `src/services/apiStorage.js`                            | API client (data, sync, reviews, read-aloud)         |
-| `src/services/schedulers/`                              | Schedulers: Elastic now, SM-2 and FSRS planned       |
+| `src/services/schedulers/`                              | Schedulers: Elastic; SM-2 written; FSRS planned      |
 | `src/services/anki/`                                    | Export to and import from Anki (.apkg)               |
 | `src/services/cardCalculations.js`                      | Card scheduling state, mastery and burden            |
 | `backend/template.yaml`                                 | SAM template: all backend infrastructure             |

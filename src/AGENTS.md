@@ -161,13 +161,18 @@ see docs/Data.md, "Anki import").
 ### `schedulers/`
 
 Each deck picks a scheduler with `deck.scheduler` (missing or unknown =
-Elastic; SM-2 and FSRS are planned, see docs/Data.md v11). A scheduler is
+Elastic; SM-2 is written but not registered yet, FSRS is planned, see
+docs/Data.md v11). A scheduler is
 `{ id, label, review(card, ease, { now }) }` returning `{ interval, whenDue?,
 state? }`: `state` is its own fields for the card (e.g. `sm2`). Every
 scheduler reviews every card so its state stays current, but only the deck's
 own sets the interval and due date. `applyReview()` and `gradeIntervals()`
 (the grade buttons' previews) live in `schedulers/index.js`; Elastic is
-`schedulers/elastic.js`. Tests: `schedulers.test.js` (`npm test`).
+`schedulers/elastic.js`. `schedulers/sm2.js` is Anki's SM-2 (pure
+`nextStates()` on Anki-style states, and `cardState()` for the app's
+cards), with day numbering in `schedulers/days.js`. Tests:
+`schedulers.test.js`, and `sm2.test.js` against Anki's own answers in
+`fixtures/sm2.json` (made by `fixtures/sm2.py`; see docs/Data.md, "SM-2").
 
 ### `cardCalculations.js`
 

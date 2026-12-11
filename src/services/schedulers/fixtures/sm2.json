@@ -1,0 +1,6988 @@
+{
+ "anki": "26.11",
+ "options": {
+  "default": {
+   "learnSteps": [
+    60000,
+    600000
+   ],
+   "relearnSteps": [
+    600000
+   ],
+   "graduatingInterval": 1,
+   "easyInterval": 4,
+   "startingEase": 2.5,
+   "hardMultiplier": 1.2,
+   "easyBonus": 1.3,
+   "intervalModifier": 1.0,
+   "maxInterval": 36500,
+   "lapseMultiplier": 0.0,
+   "minimumLapseInterval": 1
+  },
+  "unusual": {
+   "learnSteps": [
+    300000,
+    1800000,
+    172800000
+   ],
+   "relearnSteps": [],
+   "graduatingInterval": 2,
+   "easyInterval": 5,
+   "startingEase": 2.3,
+   "hardMultiplier": 1.0,
+   "easyBonus": 1.5,
+   "intervalModifier": 0.8,
+   "maxInterval": 50,
+   "lapseMultiplier": 0.5,
+   "minimumLapseInterval": 2
+  }
+ },
+ "cases": [
+  {
+   "name": "default: new",
+   "options": "default",
+   "state": {
+    "phase": "new"
+   },
+   "next": {
+    "again": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 60
+    },
+    "hard": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 330
+    },
+    "good": {
+     "phase": "learning",
+     "at": 1,
+     "secs": 600
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.5
+    }
+   }
+  },
+  {
+   "name": "default: learning step 0",
+   "options": "default",
+   "state": {
+    "phase": "learning",
+    "at": 0
+   },
+   "next": {
+    "again": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 60
+    },
+    "hard": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 330
+    },
+    "good": {
+     "phase": "learning",
+     "at": 1,
+     "secs": 600
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.5
+    }
+   }
+  },
+  {
+   "name": "default: learning step 1",
+   "options": "default",
+   "state": {
+    "phase": "learning",
+    "at": 1
+   },
+   "next": {
+    "again": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 60
+    },
+    "hard": {
+     "phase": "learning",
+     "at": 1,
+     "secs": 600
+    },
+    "good": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.5
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 1,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 2,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 5,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 31,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 21,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 52,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 1,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 2,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 7,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 5,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 16,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 31,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 40,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 101,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 1,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 2,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 7,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 5,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 9,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 19,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 1d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 31,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 46,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 115,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 2,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 3,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 6,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 10,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 32,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 22,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 54,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 2,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 7,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 3,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 10,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 6,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 10,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 20,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 32,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 43,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 104,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 2,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 7,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 3,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 7,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 11,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 6,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 11,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 22,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 32,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 48,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 119,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 5,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 7,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 6,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 7,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 10,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 9,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 9,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 15,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 35,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 26,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 59,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 5,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 13,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 16,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 6,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 14,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 20,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 9,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 18,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 29,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 35,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 114,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 5,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 14,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 19,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 6,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 16,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 22,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 9,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 20,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 33,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 5d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 35,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 57,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 130,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 10,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 13,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 17,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 11,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 14,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 19,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 14,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 16,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 24,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 40,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 33,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 68,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 10,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 25,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 33,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 11,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 26,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 14,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 30,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 46,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 40,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 63,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 130,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 10,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 29,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 37,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 11,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 30,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 41,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 14,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 34,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 52,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 40,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 71,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 148,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 30,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 39,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 51,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 31,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 40,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 52,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 34,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 42,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 57,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 60,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 58,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 101,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 30,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 75,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 98,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 31,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 76,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 101,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 34,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 80,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 110,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 60,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 113,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 195,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 30,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 86,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 111,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 31,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 87,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 115,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 34,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 91,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 126,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 60,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 128,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 222,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 100,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 130,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 169,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 101,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 131,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 171,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 104,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 133,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 176,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 130,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 150,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 220,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 100,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 250,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 325,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 101,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 251,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 328,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 104,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 255,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 338,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 130,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 288,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 422,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 100,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 285,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 371,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 101,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 286,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 374,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 104,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 291,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 385,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 130,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 120,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 328,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 482,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1000,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 1300,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 1690,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1001,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 1301,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 1692,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1004,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 1303,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 1697,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1030,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 1320,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 1741,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1000,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 2500,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3250,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1001,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 2501,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3253,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1004,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 2505,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3263,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1030,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 2538,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3347,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1000,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 2850,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3705,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1001,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 2851,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3709,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1004,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 2856,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3720,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 1000d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1030,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1200,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 2893,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3816,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 1300, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30000,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 1300, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30001,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 1300, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30004,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 1300, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30030,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2500, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30000,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2500, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30001,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2500, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30004,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2500, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30030,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2850, 0d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30000,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2850, 1d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30001,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2850, 4d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30004,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 30000d, ease 2850, 30d late",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30030,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 36000,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 36500,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, 3d early",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 7,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 18,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 20,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 10d, 8d early",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 2,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 10,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 30d, 20d early",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 10,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 18,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 30,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 35,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 100d, 1d early",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 99,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 119,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 248,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 285,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: review 2d, 1d early",
+   "options": "default",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 1,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "default: relearning step 0, back to 1d",
+   "options": "default",
+   "state": {
+    "phase": "relearning",
+    "at": 0,
+    "days": 1,
+    "factor": 2.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 900,
+     "days": 1,
+     "factor": 2.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    }
+   }
+  },
+  {
+   "name": "default: relearning step 0, back to 5d",
+   "options": "default",
+   "state": {
+    "phase": "relearning",
+    "at": 0,
+    "days": 5,
+    "factor": 2.3
+   },
+   "next": {
+    "again": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 600,
+     "days": 1,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "relearning",
+     "at": 0,
+     "secs": 900,
+     "days": 5,
+     "factor": 2.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.3
+    }
+   }
+  },
+  {
+   "name": "unusual: new",
+   "options": "unusual",
+   "state": {
+    "phase": "new"
+   },
+   "next": {
+    "again": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 300
+    },
+    "hard": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 1050
+    },
+    "good": {
+     "phase": "learning",
+     "at": 1,
+     "secs": 1800
+    },
+    "easy": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    }
+   }
+  },
+  {
+   "name": "unusual: learning step 0",
+   "options": "unusual",
+   "state": {
+    "phase": "learning",
+    "at": 0
+   },
+   "next": {
+    "again": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 300
+    },
+    "hard": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 1050
+    },
+    "good": {
+     "phase": "learning",
+     "at": 1,
+     "secs": 1800
+    },
+    "easy": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    }
+   }
+  },
+  {
+   "name": "unusual: learning step 1",
+   "options": "unusual",
+   "state": {
+    "phase": "learning",
+    "at": 1
+   },
+   "next": {
+    "again": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 300
+    },
+    "hard": {
+     "phase": "learning",
+     "at": 1,
+     "secs": 1800
+    },
+    "good": {
+     "phase": "learning",
+     "at": 2,
+     "secs": 172800
+    },
+    "easy": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    }
+   }
+  },
+  {
+   "name": "unusual: learning step 2",
+   "options": "unusual",
+   "state": {
+    "phase": "learning",
+    "at": 2
+   },
+   "next": {
+    "again": {
+     "phase": "learning",
+     "at": 0,
+     "secs": 300
+    },
+    "hard": {
+     "phase": "learning",
+     "at": 2,
+     "secs": 172800
+    },
+    "good": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 1,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 2,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 5,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 31,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 17,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 48,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 1,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 2,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 5,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 31,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 32,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 1,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 2,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 7,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 5,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 7,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 17,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1,
+    "elapsedDays": 31,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 36,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 2,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 3,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 6,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 9,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 32,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 18,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 2,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 3,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 9,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 6,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 18,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 32,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 34,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 2,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 7,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 3,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 10,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 6,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 9,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 21,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 32,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 39,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 5,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 6,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 6,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 6,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 9,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 9,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 7,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 14,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 35,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 21,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 5,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 10,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 6,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 11,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 18,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 9,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 14,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 27,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 35,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 40,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 5,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 11,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 17,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 6,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 13,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 21,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 9,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 16,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 31,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 5d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 5,
+    "elapsedDays": 35,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 46,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 10,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 11,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 16,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 11,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 11,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 17,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 14,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 12,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 22,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 40,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 26,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 10,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 20,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 30,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 11,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 21,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 33,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 14,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 42,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 40,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 10,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 23,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 34,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 11,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 38,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 14,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 27,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 48,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 40,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 30,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 31,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 47,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 31,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 32,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 48,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 34,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 33,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 60,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 47,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 30,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 31,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 34,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 60,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 30,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 31,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 34,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 60,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 100,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 101,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 104,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 130,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 100,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 101,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 104,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 130,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 100,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 101,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 104,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 130,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1000,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1001,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1004,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1030,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1000,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1001,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1004,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1030,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1000,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1001,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1004,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 1000d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 1000,
+    "elapsedDays": 1030,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 1300, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30000,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 1300, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30001,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 1300, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30004,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 1300, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30030,
+    "factor": 1.3
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.3
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 1.45
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2500, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30000,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2500, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30001,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2500, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30004,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2500, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30030,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2850, 0d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30000,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2850, 1d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30001,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2850, 4d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30004,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30000d, ease 2850, 30d late",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30000,
+    "elapsedDays": 30030,
+    "factor": 2.85
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.7
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.85
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 3.0
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, 3d early",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 7,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 6,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 14,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 18,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 10d, 8d early",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 10,
+    "elapsedDays": 2,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 5,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 4,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 8,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 10,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 30d, 20d early",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 30,
+    "elapsedDays": 10,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 15,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 12,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 24,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 30,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 100d, 1d early",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 100,
+    "elapsedDays": 99,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 50,
+     "factor": 2.65
+    }
+   }
+  },
+  {
+   "name": "unusual: review 2d, 1d early",
+   "options": "unusual",
+   "state": {
+    "phase": "review",
+    "scheduledDays": 2,
+    "elapsedDays": 1,
+    "factor": 2.5
+   },
+   "next": {
+    "again": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.3
+    },
+    "hard": {
+     "phase": "review",
+     "days": 1,
+     "factor": 2.35
+    },
+    "good": {
+     "phase": "review",
+     "days": 2,
+     "factor": 2.5
+    },
+    "easy": {
+     "phase": "review",
+     "days": 3,
+     "factor": 2.65
+    }
+   }
+  }
+ ]
+}

@@ -243,6 +243,8 @@ the app can export to Anki and import progress back.
       record it in `scheduler`
 - [ ] `deck.scheduler`: `"elastic"` (default when missing) | `"sm2"` | `"fsrs"`
       (read already; nothing sets it yet)
+- [x] SM-2 itself (`schedulers/sm2.js`, see "SM-2" below), checked against
+      Anki. Not registered as a scheduler yet, so no deck can use it
 - [x] Anki export (`src/services/anki/`, see "Anki export" below): a deck, a
       folder or everything as an `.apkg` with scheduling and review history
 - [x] Anki import (`src/services/anki/`, see "Anki import" below): reviews,
@@ -259,7 +261,9 @@ the app can export to Anki and import progress back.
       **every** review whichever algorithm is in charge, so a switch only
       changes whose due date counts
 - [ ] `steps` on cards in (re)learning steps (SM-2 and FSRS share them, as in
-      Anki)
+      Anki). Relearning steps also keep `days`, the interval the card goes
+      back to review with (Anki's `ivl` during relearning). Read and written
+      by `sm2.js`; nothing stores them until it's registered
 - [x] `lapses` counts Bad and Missed (both Anki's Again) on a card in
       review, as Anki counts lapses, not every Bad. Counts stored before stay
       as they are until the card's state is worked out again
@@ -316,7 +320,7 @@ the app can export to Anki and import progress back.
 					"reps": 4,
 					"lapses": 1, // Bad + Missed
 					// In (re)learning steps; missing once graduated
-					"steps": { "at": 0, "relearning": true },
+					"steps": { "at": 0, "relearning": true, "days": 1 },
 					// Each algorithm's memory of the card
 					"sm2": { "factor": 2.5 },
 					"fsrs": {
@@ -364,6 +368,49 @@ without a full revlog), marked `seeded`. An Anki import takes Anki's own
 `factor` and FSRS memory state instead. Seeded values are refined by later
 reviews; replaying history is only worth adding if new FSRS parameters come
 back from Anki's optimizer.
+
+### SM-2
+
+`src/services/schedulers/sm2.js` is Anki's SM-2 (Anki 26.11 with FSRS off,
+from `rslib/src/scheduler/states`), including its 32-bit float rounding:
+
+- **Phases:** new; learning (`steps: { at }`); review (no `steps`, whole-day
+  interval, due at the day's start); relearning (`steps: { at, relearning:
+true, days }`). The ease is `sm2.factor`.
+- **Grades:** Bad and Missed are Again, Effortful Hard, Good Good, Easy Easy.
+- **Steps:** Again goes back to the first step; Hard repeats the step (on
+  the first, halfway to the second); Good moves on, or graduates to the
+  graduating interval (relearning: back to `days`); Easy graduates to the
+  easy interval (relearning: `days` + 1).
+- **Review:** Hard is the interval × 1.2; Good (interval + half the days
+  late) × ease; Easy (interval + days late) × ease × easy bonus; each at
+  least a day more than the one before, all × the interval modifier, at
+  most the maximum interval. Reviewed early (the app allows it; Anki only
+  in filtered decks): by the days that passed instead, not below the old
+  interval (half of it for Hard), with half the easy bonus. Again: ease
+  −0.20, the interval × the lapse multiplier (at least the minimum lapse
+  interval), then relearning steps. Hard −0.15, Easy +0.15, never below 1.3.
+- **Days** (`schedulers/days.js`): numbered by local date, starting at 4am
+  (Anki's "next day starts at"). A review card is due at the start of its
+  day; a step at its exact time, unless it reaches past the next day's
+  start, when it's whole days too. Lateness is counted in these days, from
+  `whenDue`.
+- **Fuzz,** as Anki's: review intervals of 2.5 days or more move by up to a
+  day plus 15% of their days from 2.5 to 7, 10% from 7 to 20 and 5% beyond,
+  and steps by up to a quarter (at most 5 minutes). The amount is fixed by
+  the card's id and review count, so a button's preview is what it gives.
+- **Cards that weren't under SM-2** (no `steps`): a day or more is a review
+  card, due on its `whenDue` day; under a day, it's at the step its
+  interval has reached, relearning if it ever had a day or more. Ease is
+  seeded as above.
+- **Not done:** leeches (Anki's leech threshold) and per-deck options
+  (Anki's defaults are `SM2_DEFAULTS`, until presets).
+
+`sm2.test.js` compares the next states of 211 cards with Anki's:
+`fixtures/sm2.py` sets up new, learning, review (on time, late, and early in
+a filtered deck) and relearning cards, under Anki's default options and
+unusual ones, and writes what Anki gives each button to `fixtures/sm2.json`
+(run with `ANKI_TEST_MODE=1` so Anki leaves out fuzz).
 
 **Not stored:**
 

@@ -40,7 +40,7 @@ Key files:
 
 - `src/contexts/AppDataContext.jsx` - Central data state, auto-sync with 10s debounce
 - `src/contexts/AuthContext.jsx` - Cognito auth, token refresh every 45 min
-- `src/services/schedulers/` - Schedulers (Elastic now; SM-2 and FSRS planned, docs/Data.md v11): `applyReview()` grades a card with its deck's scheduler (`deck.scheduler`, missing = Elastic) and keeps every scheduler's own state on the card up to date
+- `src/services/schedulers/` - Schedulers (Elastic in use; SM-2 in `sm2.js`, checked against Anki but not selectable yet; FSRS planned, docs/Data.md v11): `applyReview()` grades a card with its deck's scheduler (`deck.scheduler`, missing = Elastic) and keeps every scheduler's own state on the card up to date
 - `src/services/cardCalculations.js` - Card scheduling state, mastery and burden
 - `src/services/apiStorage.js` - API client (`/data` GET, `/sync` POST, `/reviews` GET/POST)
 - `src/services/sync.js` + `backend/.../merge.mjs` - Saves merge object by object across devices (`updatedAt`, graves, `rev`/`usn`)
