@@ -243,7 +243,13 @@ the app can export to Anki and import progress back.
       record it in `scheduler`
 - [x] `deck.scheduler`: `"elastic"` (default, and not stored) | `"sm2"` |
       `"fsrs"` (not yet), picked with Scheduler on the deck page
-      (`setDeckScheduler`)
+      (`setDeckScheduler`), or for many decks at once with Change Scheduler
+      on a folder page or the top level (`SwitchSchedulerModal`,
+      `setDecksScheduler`). A new deck starts with the scheduler every
+      unarchived deck in its folder (at any depth) uses, if they agree; a
+      folder with no decks asks the one above, and the top level counts every
+      deck. Otherwise Elastic (`schedulerForNewDeck`). Nothing is stored on
+      folders
 - [x] SM-2 itself (`schedulers/sm2.js`, see "SM-2" below), checked against
       Anki, for decks with `scheduler: "sm2"`
 - [x] Anki export (`src/services/anki/`, see "Anki export" below): a deck, a

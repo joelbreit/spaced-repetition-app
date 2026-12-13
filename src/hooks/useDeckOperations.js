@@ -4,7 +4,11 @@ import {
 	DEFAULT_FOLDER_ICON,
 } from '../config/containerIcons';
 import { DEFAULT_CONTAINER_COLOR } from '../config/containerColors';
-import { withScheduler } from '../services/schedulers';
+import {
+	schedulerForNewDeck,
+	withDecksScheduler,
+	withScheduler,
+} from '../services/schedulers';
 import {
 	canReverse,
 	deleteCards as deleteCardsFrom,
@@ -32,9 +36,16 @@ export function useDeckOperations() {
 			createdAt: Date.now(),
 			cards: [],
 		};
+		// A new deck follows the scheduler its folder's decks agree on
 		setAppData((prev) => ({
 			...prev,
-			decks: [...(prev.decks || []), newDeck],
+			decks: [
+				...(prev.decks || []),
+				withScheduler(
+					newDeck,
+					schedulerForNewDeck(prev, parentFolderId)
+				),
+			],
 		}));
 	};
 
@@ -80,14 +91,12 @@ export function useDeckOperations() {
 
 	// Every card keeps its progress: each scheduler's state is kept on every
 	// card, so a switch only changes which one sets the next due date
-	const setDeckScheduler = (deckId, schedulerId) => {
-		setAppData((prev) => ({
-			...prev,
-			decks: (prev.decks || []).map((deck) =>
-				deck.deckId === deckId ? withScheduler(deck, schedulerId) : deck
-			),
-		}));
+	const setDecksScheduler = (deckIds, schedulerId) => {
+		setAppData((prev) => withDecksScheduler(prev, deckIds, schedulerId));
 	};
+
+	const setDeckScheduler = (deckId, schedulerId) =>
+		setDecksScheduler([deckId], schedulerId);
 
 	const reorderDecks = (sourceIndex, destinationIndex) => {
 		if (sourceIndex === destinationIndex) return;
@@ -376,6 +385,7 @@ export function useDeckOperations() {
 		deleteDeck,
 		moveDeck,
 		setDeckScheduler,
+		setDecksScheduler,
 		reorderDecks,
 		addCard,
 		addClozeNote,

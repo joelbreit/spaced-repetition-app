@@ -22,6 +22,7 @@
 // the others return only `state` with their own fields.
 
 import { getReps, isLapse, reviewKind } from '../cardCalculations';
+import { decksUnder } from '../folderTree';
 import elastic from './elastic';
 import sm2 from './sm2';
 
@@ -50,6 +51,53 @@ export function withScheduler(deck, schedulerId) {
 	return schedulerId === DEFAULT_SCHEDULER
 		? rest
 		: { ...rest, scheduler: schedulerId };
+}
+
+/**
+ * The data with these decks on this scheduler; the rest as they were. A deck
+ * that already uses it is left as it is, so it isn't saved again.
+ * @param {Object} data - app data
+ * @param {Iterable<string>} deckIds
+ * @param {string} schedulerId
+ */
+export function withDecksScheduler(data, deckIds, schedulerId) {
+	if (!SCHEDULERS[schedulerId]) return data;
+	const ids = new Set(deckIds);
+	return {
+		...data,
+		decks: (data.decks || []).map((deck) =>
+			ids.has(deck.deckId) && getScheduler(deck).id !== schedulerId
+				? withScheduler(deck, schedulerId)
+				: deck
+		),
+	};
+}
+
+/**
+ * The scheduler a new deck in this folder starts with: the one every deck
+ * already there uses, at any depth, if they agree. A folder with no decks
+ * asks the folder it's in, up to the top level, where it's every deck.
+ * Otherwise, the default. Archived decks don't count.
+ * @param {Object} data - app data
+ * @param {string|null} parentFolderId - where the deck goes; null for the top
+ */
+export function schedulerForNewDeck(data, parentFolderId) {
+	const folders = new Map((data?.folders || []).map((f) => [f.folderId, f]));
+	const seen = new Set();
+	let folderId = parentFolderId ?? null;
+	for (;;) {
+		const ids = new Set(
+			decksUnder(data, folderId)
+				.filter((d) => !d.isArchived)
+				.map((d) => getScheduler(d).id)
+		);
+		if (ids.size === 1) return [...ids][0];
+		if (ids.size > 1 || !folderId || seen.has(folderId)) {
+			return DEFAULT_SCHEDULER;
+		}
+		seen.add(folderId);
+		folderId = folders.get(folderId)?.parentFolderId ?? null;
+	}
 }
 
 /**

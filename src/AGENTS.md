@@ -161,8 +161,12 @@ see docs/Data.md, "Anki import").
 ### `schedulers/`
 
 Each deck picks a scheduler with `deck.scheduler` (missing or unknown =
-Elastic; `"sm2"` is SM-2, picked with Scheduler on the deck page; FSRS is
-planned, see docs/Data.md v11). A scheduler is
+Elastic; `"sm2"` is SM-2, picked with Scheduler on the deck page, or for
+many decks at once with Change Scheduler on a folder page
+(`SwitchSchedulerModal.jsx`, `withDecksScheduler`); a new deck follows the
+scheduler its folder's decks agree on (`schedulerForNewDeck`); FSRS is
+planned, see docs/Data.md v11). `services/folderTree.js` finds the folders
+and decks under a folder. A scheduler is
 `{ id, label, description, grades, review(card, ease, { now, active }) }`;
 `grades` are its buttons, left to right (`gradesFor(deck)`). As the deck's own
 (`active`) it returns `{ interval, whenDue?, kind?, state? }`, `state` being

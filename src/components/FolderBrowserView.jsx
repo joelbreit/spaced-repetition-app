@@ -11,6 +11,7 @@ import {
 	PackageOpen,
 	FileInput,
 	FileOutput,
+	CalendarClock,
 } from 'lucide-react';
 import {
 	DndContext,
@@ -35,11 +36,13 @@ import Breadcrumbs from './Breadcrumbs';
 import IconPicker from './IconPicker';
 import ImportAnkiModal from './ImportAnkiModal';
 import ImportPackModal from './ImportPackModal';
+import SwitchSchedulerModal from './SwitchSchedulerModal';
 import {
 	DEFAULT_DECK_ICON,
 	DEFAULT_FOLDER_ICON,
 } from '../config/containerIcons';
 import { DEFAULT_CONTAINER_COLOR } from '../config/containerColors';
+import { decksUnder } from '../services/folderTree';
 
 export default function FolderBrowserView({
 	onStartReview,
@@ -77,6 +80,7 @@ export default function FolderBrowserView({
 	const [showNewDeckForm, setShowNewDeckForm] = useState(false);
 	const [showImportPack, setShowImportPack] = useState(false);
 	const [showImportAnki, setShowImportAnki] = useState(false);
+	const [showSwitchScheduler, setShowSwitchScheduler] = useState(false);
 	const [showNewFolderForm, setShowNewFolderForm] = useState(false);
 	const [searchTerm, setSearchTerm] = useState('');
 
@@ -303,6 +307,7 @@ export default function FolderBrowserView({
 	};
 
 	const isRoot = !folderId;
+	const hasDecksUnderHere = decksUnder(appData, folderId || null).length > 0;
 
 	return (
 		<div>
@@ -498,7 +503,30 @@ export default function FolderBrowserView({
 						Import from Anki
 					</button>
 				)}
+
+				{!showNewFolderForm &&
+					!showNewDeckForm &&
+					hasDecksUnderHere && (
+						<button
+							onClick={() => setShowSwitchScheduler(true)}
+							title={
+								folderId
+									? "Change the scheduler of this folder's decks, or of any decks you pick"
+									: 'Change the scheduler of all your decks, or of any you pick'
+							}
+							className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200"
+						>
+							<CalendarClock className="h-5 w-5" />
+							Change Scheduler
+						</button>
+					)}
 			</div>
+			{showSwitchScheduler && (
+				<SwitchSchedulerModal
+					initialFolderId={folderId || null}
+					onClose={() => setShowSwitchScheduler(false)}
+				/>
+			)}
 			{showImportAnki && (
 				<ImportAnkiModal onClose={() => setShowImportAnki(false)} />
 			)}
