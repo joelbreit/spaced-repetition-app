@@ -15,6 +15,7 @@ import {
 	Undo2,
 	Keyboard,
 	FastForward,
+	Gauge,
 } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import SegmentedProgressBar from '../SegmentedProgressBar';
@@ -35,7 +36,9 @@ import {
 	applyReview,
 	gradeIntervals,
 	gradesFor,
+	getScheduler,
 } from '../../services/schedulers';
+import sm2 from '../../services/schedulers/sm2';
 import { useAppData } from '../../contexts/AppDataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { readAloudAPI } from '../../services/apiStorage';
@@ -772,6 +775,10 @@ export default function CardReviewView({
 		</span>
 	);
 
+	// SM-2's ease (Anki's factor), on cards whose deck schedules with it
+	const easeFactor =
+		getScheduler(cardDeck).id === sm2.id ? statsCard.sm2?.factor : null;
+
 	// Build stats array for CardSide
 	const cardStats = [
 		{
@@ -799,6 +806,15 @@ export default function CardReviewView({
 			value: formatInterval(),
 			label: 'interval',
 		},
+		...(easeFactor
+			? [
+					{
+						icon: <Gauge className="h-3 w-3 text-amber-500" />,
+						value: `${Math.round(easeFactor * 100)}%`,
+						label: 'ease',
+					},
+				]
+			: []),
 		{
 			icon: <Weight className="h-3 w-3 text-purple-500" />,
 			value: getPerDayReviewRate(statsCard).toFixed(2),
