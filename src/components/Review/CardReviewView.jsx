@@ -89,12 +89,13 @@ const POSITION_KEYS = {
 
 // Color + height double-encode each grade so similar hues (red/orange,
 // green/teal) stay distinguishable; the row reads like a tiny sparkline
+// Each grade is one even step (3px) taller than the one below it
 const GRADE_MARKS = {
-	[EASE.BAD]: 'h-1 bg-red-500',
-	[EASE.MISSED]: 'h-2 bg-orange-500',
-	[EASE.EFFORTFUL]: 'h-2.5 bg-green-500',
+	[EASE.BAD]: 'h-0.75 bg-red-500',
+	[EASE.MISSED]: 'h-1.5 bg-orange-500',
+	[EASE.EFFORTFUL]: 'h-2.25 bg-green-500',
 	[EASE.GOOD]: 'h-3 bg-teal-500',
-	[EASE.EASY]: 'h-3 bg-sky-500',
+	[EASE.EASY]: 'h-3.75 bg-sky-500',
 };
 
 const RECENT_GRADE_COUNT = 5;
@@ -757,7 +758,7 @@ export default function CardReviewView({
 	const recentReviews = reviews.slice(-RECENT_GRADE_COUNT);
 	const recentGrades = recentReviews.length > 0 && (
 		<span
-			className="flex h-3 items-end gap-0.5"
+			className="flex h-3.75 items-end gap-0.5"
 			title={`Last ${recentReviews.length === 1 ? 'grade' : `${recentReviews.length} grades`}: ${recentReviews
 				.map((r) => EASE_LABELS[r.ease] ?? r.ease)
 				.join(', ')}`}
@@ -765,7 +766,7 @@ export default function CardReviewView({
 			{recentReviews.map((r, i) => (
 				<span
 					key={r.reviewId || i}
-					className={`w-1 rounded-full ${GRADE_MARKS[r.ease] || 'h-1 bg-gray-400'}`}
+					className={`w-1 rounded-full ${GRADE_MARKS[r.ease] || 'h-0.75 bg-gray-400'}`}
 				/>
 			))}
 		</span>
